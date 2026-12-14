@@ -10,11 +10,12 @@ import { fill, num } from '../../lib/format'
 import { material } from '../../store/db'
 import { Badge, Button, Card, Input, Split, Table } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
+import { DEMO, MTYPE, ST } from '../../data/codes'
 
 export function Trace() {
   const T = S.trace
-  const rm = batchRows.filter(b => material(b.material)?.type === 'RM' && b.heatNo !== '—')
-  const [q, setQ] = useState(rm.find(b => b.material === 'RM-CR12')?.heatNo ?? rm[0]?.heatNo ?? ''); const [input, setInput] = useState(q)
+  const rm = batchRows.filter(b => material(b.material)?.type === MTYPE.RM && b.heatNo !== '—')
+  const [q, setQ] = useState(rm.find(b => b.material === DEMO.RMCR12)?.heatNo ?? rm[0]?.heatNo ?? ''); const [input, setInput] = useState(q)
   const b = batchRows.find(x => x.heatNo === q || x.batch === q)
   const fgs = b ? Object.entries(rawMaterialOf).filter(([, r]) => r === b.material).map(([f]) => f) : []
   return (
@@ -31,7 +32,7 @@ export function Trace() {
                   <ul className="ml-2 border-l border-dashed border-line pl-4">{prdRows.filter(p => p.material === f && p.confirmedGood > 0).slice(0, 2).map(o => (
                     <li key={o.orderNo} className="py-1">{fill(T.order, { o: o.orderNo, q: num(o.confirmedGood), d: o.die })}
                       <ul className="ml-2 border-l border-dashed border-line pl-4"><li className="py-1">{fill(T.fgBatch, { b: 'B' + (2613500 + (Number(o.orderNo.slice(-3)) % 97)) })}
-                        <ul className="ml-2 border-l border-dashed border-line pl-4">{(() => { const dl = dlvRows.filter(d => d.material === f && d.giPosted === 'Yes').slice(0, 2); return dl.length ? dl.map(d => <li key={d.deliveryNo} className="py-1">{fill(T.delivery, { d: d.deliveryNo, c: custRows.find(c => c.customerNo === d.customer)?.name ?? '', q: num(d.qty), i: invRows.find(i => i.delivery === d.deliveryNo)?.invoiceNo ?? '—', v: d.vehicleNo })}</li>) : <li className="py-1 text-subtle">{T.inStock}</li> })()}</ul></li></ul>
+                        <ul className="ml-2 border-l border-dashed border-line pl-4">{(() => { const dl = dlvRows.filter(d => d.material === f && d.giPosted === ST.Yes).slice(0, 2); return dl.length ? dl.map(d => <li key={d.deliveryNo} className="py-1">{fill(T.delivery, { d: d.deliveryNo, c: custRows.find(c => c.customerNo === d.customer)?.name ?? '', q: num(d.qty), i: invRows.find(i => i.delivery === d.deliveryNo)?.invoiceNo ?? '—', v: d.vehicleNo })}</li>) : <li className="py-1 text-subtle">{T.inStock}</li> })()}</ul></li></ul>
                     </li>))}</ul>
                 </li>))}</ul></li></ul></>}</div>
         </Card>

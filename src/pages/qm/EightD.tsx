@@ -10,15 +10,16 @@ import { daysBetween, dd, fill, money, today } from '../../lib/format'
 import { audit, commit, toast, useStore } from '../../store/session'
 import { Badge, Button, Card, Grid, Modal, Notice, Select, StatCard, Steps } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
+import { ST } from '../../data/codes'
 
 export function EightD() {
   useStore()
   const T = S.d8; const [sel, setSel] = useState(eightDRows[0].eightDNo); const [print, setPrint] = useState(false)
-  const r = eightDRows.find(x => x.eightDNo === sel)!; const cur = Number(r.currentStep.slice(1)); const age = daysBetween(r.openedOn, today()); const closed = r.status === 'Closed'
+  const r = eightDRows.find(x => x.eightDNo === sel)!; const cur = Number(r.currentStep.slice(1)); const age = daysBetween(r.openedOn, today()); const closed = r.status === ST.Closed
   if (!r.notes) r.notes = Object.fromEntries(Object.entries(eightDStarter).map(([k, v]) => [k, fill(v, { problem: r.problem })]))
   const cust = custRows.find(c => c.customerNo === r.customer)?.name ?? ''
   const next = () => { const g = runGuards('8d', 'next', r, { text: r.notes![cur] ?? '', step: eightDSteps[cur - 1] }); if (g.some(x => x.ok === false)) { commit(); toast(g[0].msg, 'bad'); return }
-    if (cur === 8) { r.status = 'Closed'; audit(T.close, sel) } else { r.currentStep = 'D' + (cur + 1); audit(fill(T.completed, { s: eightDSteps[cur - 1] }), sel) }
+    if (cur === 8) { r.status = ST.Closed; audit(T.close, sel) } else { r.currentStep = 'D' + (cur + 1); audit(fill(T.completed, { s: eightDSteps[cur - 1] }), sel) }
     commit(); toast(cur === 8 ? T.closed : fill(T.completed, { s: eightDSteps[cur - 1] })) }
   return (
     <>

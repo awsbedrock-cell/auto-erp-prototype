@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { brand } from '../config/brand'
 import { persist } from '../lib/persist'
+import { DEMO, ROLE } from '../data/codes'
 
 export interface LogEntry { ts: string; user: string; action: string; obj: string; detail: string }
 export interface DocEntry { type: string; no: string; ref: string; detail: string; m: string; ts: string }
@@ -9,8 +10,8 @@ export interface FiredRule { id: string; ok: boolean | 'warn'; msg: string; titl
 export interface Toast { id: number; msg: string; tone: 'ok' | 'warn' | 'bad' }
 
 export const session = {
-  role: 'Superadmin',
-  plant: 'ALL',
+  role: ROLE.Superadmin as string,
+  plant: DEMO.AllPlants as string,
   company: persist.get('company') || brand.name,
   log: [] as LogEntry[],
   docs: [] as DocEntry[],

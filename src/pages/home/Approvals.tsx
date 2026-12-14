@@ -12,27 +12,28 @@ import { fill, money, today } from '../../lib/format'
 import { api } from '../../lib/api'
 import { Badge, Button, Card, Field, Modal, Table } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
+import { ROLE, ST } from '../../data/codes'
 
 export function Approvals() {
   useStore()
   const T = S.approvals
   const [act, setAct] = useState<{ a: Approval; ok: boolean } | null>(null)
   const [note, setNote] = useState('')
-  const pending = approvalRows.filter(a => a.st === 'Pending'); const decided = approvalRows.filter(a => a.st !== 'Pending')
+  const pending = approvalRows.filter(a => a.st === ST.Pending); const decided = approvalRows.filter(a => a.st !== ST.Pending)
   const start = (a: Approval, ok: boolean) => {
     if (ok && a.maker) { const g = runGuards('payrun', 'approve', { createdBy: a.maker }, { maker: a.maker }); if (g.some(x => x.ok === false)) { toast(g[0].msg, 'bad'); return } }
-    if (ok && a.amt > 5000000 && a.role === 'CFO' && !['CFO', 'Superadmin', 'Management'].includes(session.role)) { toast(fill(T.needsCfo, { rule: a.rule, amt: money(a.amt), role: session.role }), 'bad'); return }
+    if (ok && a.role === ROLE.CFO) { const g = runGuards('payrun', 'approve', {}, { amount: a.amt }).find(x => x.ok === false && x.id === 'R-FI-14'); if (g) { toast(fill(T.needsCfo, { rule: a.rule, amt: money(a.amt), role: session.role }), 'bad'); return } }
     setNote(''); setAct({ a, ok })
   }
   const decide = () => {
     if (!act) return; const { a, ok } = act
     if (!ok && !note.trim()) { toast(T.reasonReq, 'bad'); return }
-    a.st = ok ? 'Approved' : 'Rejected'; a.by = session.role; a.note = note; audit(a.st, a.doc, a.what)
+    a.st = ok ? ST.Approved : ST.Rejected; a.by = session.role; a.note = note; audit(a.st, a.doc, a.what)
     if (ok) {
       const d = dlvRows.find(x => x.deliveryNo === a.doc); if (d) d.creditReleased = true
-      const p = pricechgRows.find(x => x.request === a.doc); if (p) p.approval = 'Approved'
-      const dv = deviationRows.find(x => a.what.includes(x.deviation)); if (dv) dv.status = 'Approved'
-      if (a.pay) { a.pay.forEach(no => { const x = apinvRows.find(y => y.docNo === no); if (x) x.status = 'Paid' }); const pr = payrunRows.find(y => y.runId === a.doc); if (pr) { pr.status = 'Paid'; pr.bankFile = 'H2H sent'; pr.checker = session.role; pr.changedOn = today() } api.bankHostToHost(a.doc); toast(fill(T.bankSent, { n: a.pay.length })) }
+      const p = pricechgRows.find(x => x.request === a.doc); if (p) p.approval = ST.Approved
+      const dv = deviationRows.find(x => a.what.includes(x.deviation)); if (dv) dv.status = ST.Approved
+      if (a.pay) { a.pay.forEach(no => { const x = apinvRows.find(y => y.docNo === no); if (x) x.status = ST.Paid }); const pr = payrunRows.find(y => y.runId === a.doc); if (pr) { pr.status = ST.Paid; pr.bankFile = ST.H2HSent; pr.checker = session.role; pr.changedOn = today() } api.bankHostToHost(a.doc); toast(fill(T.bankSent, { n: a.pay.length })) }
     }
     commit(); setAct(null); toast(fill(T.done, { doc: a.doc, st: a.st.toLowerCase() }), ok ? 'ok' : 'warn')
   }

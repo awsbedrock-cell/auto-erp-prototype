@@ -9,6 +9,7 @@ import { jwcRows } from '../data/jwc'
 import { projRows } from '../data/proj'
 import { gaugeRows } from '../data/gauge'
 import { addDays, sum, today } from './format'
+import { ST } from '../data/codes'
 
 export function liveKpis() {
   const t = today()
@@ -19,8 +20,8 @@ export function liveKpis() {
   const oee = sum(week, o => o.oee) / Math.max(1, week.length)
   const dso = sum(arinvRows.filter(a => a.balance > 0), a => a.balance) / Math.max(1, sum(invRows, i => i.total)) * 40
   const ms = apinvRows.filter(a => a.daysTo45 != null)
-  const msOk = ms.filter(a => a.status === 'Paid' || (a.daysTo45 ?? 0) >= 0).length / Math.max(1, ms.length) * 100
-  const risk = sum(gstr2bRows.filter(g => g.match === 'Mismatch' || g.match === 'Not in 2B'), g => g.difference)
+  const msOk = ms.filter(a => a.status === ST.Paid || (a.daysTo45 ?? 0) >= 0).length / Math.max(1, ms.length) * 100
+  const risk = sum(gstr2bRows.filter(g => g.match === ST.Mismatch || g.match === ST.NotIn2B), g => g.difference)
   const jw = jwcRows.filter(j => j.daysOut > 365 && j.balance > 0).length
   const adv = sum(projRows, p => p.advance)
   const cal = gaugeRows.filter(g => g.nextDue >= t).length / Math.max(1, gaugeRows.length) * 100

@@ -9,7 +9,7 @@ import { fill } from './format'
 export interface ValidationLine { entity: string; field: string; check: string }
 export interface RuleLine extends RuleSpec { entity: string }
 export const code5 = (a: BpmlActivity) => a.l5.split(' - ')[0]
-const BUSINESS = new Set(['guard', 'policy', 'compute', 'flow', 'effect', 'flag', 'numbering'])
+const BUSINESS = new Set(['guard', 'policy', 'compute', 'formula', 'flow', 'effect', 'flag', 'numbering'])
 
 export function validationLines(keys: string[]): ValidationLine[] {
   const out: ValidationLine[] = []

@@ -1,0 +1,2 @@
+// Document-type names shown in the session log.
+export const docTypes = {"goodsIssue": "Goods issue", "delivery": "Delivery", "oemLabels": "OEM labels", "asn": "ASN", "grn": "GRN", "confirmation": "Confirmation", "mrpConversion": "MRP conversion", "jobworkChallan": "Jobwork challan", "jobworkReceipt": "Jobwork receipt", "priceChangeRequest": "Price change request", "projectPo": "Project PO", "customerReceipt": "Customer receipt"} as const

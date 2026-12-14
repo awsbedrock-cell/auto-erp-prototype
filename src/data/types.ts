@@ -53,6 +53,7 @@ export interface RuleSpec {
   prefix?: string
   start?: number
   value?: string | number
+  params?: Record<string, number>
 }
 
 export interface EntityDef {

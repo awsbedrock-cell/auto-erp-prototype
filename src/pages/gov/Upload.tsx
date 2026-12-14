@@ -10,6 +10,7 @@ import { audit, commit, session, toast } from '../../store/session'
 import { Button, Card, Field, Notice, Select } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
 import { isNumeric } from '../../components/entity/cells'
+import { DEMO, NR, ST } from '../../data/codes'
 
 const parse = (s: string) => s.trim().split('\n').map(l => { const o: string[] = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(c); c = '' } else c += ch } o.push(c); return o })
 export function Upload() {
@@ -17,7 +18,7 @@ export function Upload() {
   const [key, setKey] = useState(params.get('entity') ?? 'mat'); const [csv, setCsv] = useState('')
   const [res, setRes] = useState<{ ok: Row[]; errs: [number, Record<string, string>][]; missing: string[]; total: number } | null>(null)
   const d = ENTITIES[key]; const F = d.meta.fields.filter(f => !f.audit)
-  const sample = () => setCsv([F.map(f => f.label).join(','), ...d.rows.slice(0, 2).map(r => F.map((f, j) => { const x = j === 0 ? `${r[f.name]}-NEW` : String(r[f.name] ?? ''); return x.includes(',') ? `"${x}"` : x }).join(',')), F.map((f, j) => (j === 0 ? '' : f.kind === 'gstin' ? '27ABC' : f.ref ? T.badRef : isNumeric(f) ? '-5' : '')).join(',')].join('\n'))
+  const sample = () => setCsv([F.map(f => f.label).join(','), ...d.rows.slice(0, 2).map(r => F.map((f, j) => { const x = j === 0 ? `${r[f.name]}-NEW` : String(r[f.name] ?? ''); return x.includes(',') ? `"${x}"` : x }).join(',')), F.map((f, j) => (j === 0 ? '' : f.kind === 'gstin' ? DEMO.BadGstin : f.ref ? T.badRef : isNumeric(f) ? '-5' : '')).join(',')].join('\n'))
   const test = () => {
     const rows = parse(csv); if (rows.length < 2) { toast(T.needRows, 'bad'); return }
     const hd = rows[0].map(h => h.trim().replace(/\*$/, '')); const missing = F.filter(f => d.spec[f.name]?.required && !hd.includes(f.label)).map(f => f.label)
@@ -27,7 +28,7 @@ export function Upload() {
   }
   const post = () => {
     if (!res) return; res.ok.forEach(n => { n.createdBy = session.role; n.createdOn = today(); n.changedOn = today(); d.rows.unshift(n) })
-    uploadRows.unshift({ upload: 'UP-' + ri(200, 999), object: d.meta.title, rows: res.ok.length, passed: res.ok.length, errors: 0, runBy: session.role, runOn: today(), mode: 'Live', status: 'Posted', createdBy: session.role, createdOn: today(), changedOn: today() })
+    uploadRows.unshift({ upload: NR.Up + ri(200, 999), object: d.meta.title, rows: res.ok.length, passed: res.ok.length, errors: 0, runBy: session.role, runOn: today(), mode: ST.Live, status: ST.Posted, createdBy: session.role, createdOn: today(), changedOn: today() })
     audit(T.post, d.meta.title, String(res.ok.length)); commit(); toast(fill(T.posted, { n: res.ok.length, title: d.meta.title })); setRes(null)
   }
   return (

@@ -1,4 +1,5 @@
 import { S } from '../../strings'
+import { KPI } from '../../data/codes'
 import { businessKpis } from '../../data/bpml'
 import { liveKpis } from '../../lib/kpis'
 import { groupBy, lakh, rnd } from '../../lib/format'
@@ -7,7 +8,7 @@ import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
 
 export function Kpi() {
   const k = liveKpis()
-  const live: Record<string, string> = { 'On-time in-full (OTIF)': k.otif.toFixed(0) + '%', 'Schedule adherence': k.adh.toFixed(0) + '%', OEE: k.oee.toFixed(0) + '%', 'MSME paid within 45 days': k.msOk.toFixed(0) + '%', 'GST input at risk': lakh(k.risk), 'Jobwork stock aging': `${k.jw}`, 'Tooling advance outstanding': lakh(k.adv), 'Calibration compliance': k.cal.toFixed(0) + '%', 'DSO (days sales outstanding)': k.dso.toFixed(0) }
+  const live: Record<string, string> = { [KPI.OnTimeInFullOtif]: k.otif.toFixed(0) + '%', [KPI.ScheduleAdherence]: k.adh.toFixed(0) + '%', [KPI.Oee]: k.oee.toFixed(0) + '%', [KPI.MsmePaidWithin45Days]: k.msOk.toFixed(0) + '%', [KPI.GstInputAtRisk]: lakh(k.risk), [KPI.JobworkStockAging]: `${k.jw}`, [KPI.ToolingAdvanceOutstanding]: lakh(k.adv), [KPI.CalibrationCompliance]: k.cal.toFixed(0) + '%', [KPI.DsoDaysSalesOutstanding]: k.dso.toFixed(0) }
   const g = groupBy(businessKpis, x => x.m)
   return (
     <>

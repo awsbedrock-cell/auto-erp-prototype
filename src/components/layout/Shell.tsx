@@ -12,6 +12,7 @@ import { bpmlActivities } from '../../data/bpml'
 import { l5ToScreen } from '../../data/traceability'
 import { glossary } from '../../data/glossary'
 import { govText } from '../../strings/pages/gov'
+import { DEMO } from '../../data/codes'
 
 function pageTitle(path: string) {
   if (path === '/') return { t: S.wb.home.title, s: S.nav.homeCrumb }
@@ -71,7 +72,7 @@ export function Shell() {
           <button type="button" className={ib} onClick={() => setSearch(true)} title={S.nav.search}><Icon name="search" /></button>
           <button type="button" className={`${ib} font-bold text-primary`} onClick={() => setHelp(true)} title={S.nav.help}>?</button>
           <Select className={`${pill} order-5 flex-[1_1_calc(50%-8px)] lg:order-none lg:max-w-[200px] lg:flex-none`} value={session.plant} onChange={e => setPlant(e.target.value)}
-            options={[{ value: 'ALL', label: S.nav.allPlantsConsolidated }, { value: 'P100', label: S.nav.p100 }, { value: 'P200', label: S.nav.p200 }]} />
+            options={[{ value: DEMO.AllPlants, label: S.nav.allPlantsConsolidated }, { value: DEMO.P100, label: S.nav.p100 }, { value: DEMO.P200, label: S.nav.p200 }]} />
           <Select className={`${pill} order-5 flex-[1_1_calc(50%-8px)] lg:order-none lg:max-w-[200px] lg:flex-none`} value={session.role} title={S.nav.role} onChange={e => setRole(e.target.value)} options={ROLE_LIST} />
         </header>
         <Outlet />

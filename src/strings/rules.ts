@@ -23,6 +23,7 @@ export const ruleText = {
   componentsOk: 'Components available for backflush', componentsBad: 'Backflush would go negative: {list}',
   vendorBlockedBad: 'Vendor blocked', invoiceBlockedBad: 'Invoice blocked – {reason}', kycBad: 'PAN–GSTIN not validated',
   okGeneric: 'OK',
+  scrapHigh: 'Scrap {p}% above the allowed share – flagged for review', scrapOk: 'Scrap within limit', dieWarn: 'Die {die} at {p}% of PM interval', cfoBad: 'Amount needs CFO approval – your role {role} cannot approve', closureBad: 'Overdue by {n} days – escalated to Plant Head', allowanceBad: 'Excess process loss {n} pcs over allowance {allow} – debit note',
   makerCheckerOk: 'Different approver', makerCheckerBad: 'Maker ≠ checker: {maker} created this and cannot approve it. Switch role.',
   elementsOk: 'All 18 elements complete', elementsBad: '{open} elements open – PSW cannot be submitted',
   stepOk: 'Step filled', stepBad: '{step} is empty – complete it before moving on',

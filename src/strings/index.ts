@@ -3,4 +3,5 @@ import { common } from './common'
 import { pages } from './pages'
 import { ruleText } from './rules'
 import { tiles, wb } from './workbenches'
-export const S = { ...common, ...pages, wb, tiles, rules: ruleText }
+import { docTypes } from './docs'
+export const S = { ...common, ...pages, wb, tiles, rules: ruleText, docType: docTypes }

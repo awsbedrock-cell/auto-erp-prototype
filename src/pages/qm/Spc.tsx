@@ -6,6 +6,7 @@ import { fill, nowTime, rnd, today } from '../../lib/format'
 import { commit, session, useStore } from '../../store/session'
 import { Button, Card, Field, FormGrid, Grid, Input, LineChart, Modal, RuleBox, StatCard } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
+import { DEMO, NR, ST } from '../../data/codes'
 
 export function Spc() {
   useStore()
@@ -15,7 +16,7 @@ export function Spc() {
   const ucl = X + L.a2 * R, lcl = X - L.a2 * R; const sig = R / L.d2; const cp = (L.usl - L.lsl) / (6 * sig), cpk = Math.min(L.usl - X, X - L.lsl) / (3 * sig)
   let run = 0, viol = -1; xb.forEach((x, i) => { run = x > X ? (run > 0 ? run + 1 : 1) : (run < 0 ? run - 1 : -1); if (Math.abs(run) >= 7 && viol < 0) viol = i; if ((x > ucl || x < lcl) && viol < 0) viol = i })
   const labels = spcRows.map(s => s.time)
-  const save = () => { const [x1, x2, x3, x4, x5] = xs; spcRows.push({ subgroup: 'SG-' + (spcRows.length + 1), material: 'BRK-1023', characteristic: 'Hole diameter', time: nowTime(), x1, x2, x3, x4, x5, status: 'In control', createdBy: session.role, createdOn: today(), changedOn: today() }); setAdd(false); commit() }
+  const save = () => { const [x1, x2, x3, x4, x5] = xs; spcRows.push({ subgroup: NR.Sg + (spcRows.length + 1), material: DEMO.BRK1023, characteristic: DEMO.HoleDiameter, time: nowTime(), x1, x2, x3, x4, x5, status: ST.InControl, createdBy: session.role, createdOn: today(), changedOn: today() }); setAdd(false); commit() }
   return (
     <>
       <WorkbenchHeader wb="spc" actions={<Button variant="primary" onClick={() => { setXs(Array.from({ length: 5 }, () => +(8 + (rnd() - 0.4) * 0.04).toFixed(3))); setAdd(true) }}>{T.add}</Button>} />

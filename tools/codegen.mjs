@@ -22,21 +22,33 @@ const isReport = t => /report|register|summary|log|analysis|PPM|poor quality|dai
 const LEDGER = new Set(['apinv', 'arinv', 'inv', 'dn', 'jv', 'payrun', 'receipt', 'advance', 'suppinv', 'scrapsale', 'toolbill', 'oemded', 'bankst', 'cashj', 'deprun', 'assettr', 'auc', 'rcm', 'tds', 'fxreval', 'grn', 'mvt', 'dlv', 'conf', 'pi', 'mo', 'pcc', 'wip', 'alloc', 'clabour', 'treds', '15ca', 'importpo', 'transfer', 'retvend', 'retord', 'warranty', 'consig', 'jwc', 'einv', 'gstr2b', 'export'])
 // action guards per entity (executed by workbenches through lib/rules.ts)
 const ACTION_RULES = {
-  dlv: [['R-SD-10', 'pgi', 'ppapApproved'], ['R-SD-02', 'pgi', 'packingDone'], ['R-SD-11', 'pgi', 'pdiPassed'], ['R-FI-05', 'pgi', 'creditWithinLimit'], ['R-MM-19', 'pgi', 'fgStockAvailable'], ['R-SD-15', 'gateOut', 'vehicleFormat'], ['R-FI-24', 'gateOut', 'ewbValidity'], ['R-FI-23', 'invoice', 'priceValid']],
-  grn: [['R-MM-13', 'post', 'gateEntryOpen'], ['R-MM-03', 'post', 'heatNoForSteel'], ['R-MM-16', 'post', 'challanUnique'], ['R-MM-17', 'post', 'overDeliveryTolerance'], ['R-MM-05', 'post', 'approvedSupplier'], ['R-MM-14', 'weigh', 'weighbridgeTolerance']],
+  dlv: [['R-SD-10', 'pgi', 'ppapApproved'], ['R-SD-02', 'pgi', 'packingDone'], ['R-SD-11', 'pgi', 'pdiPassed'], ['R-FI-05', 'pgi', 'creditWithinLimit', null, { gstFactor: 1.18 }], ['R-MM-19', 'pgi', 'fgStockAvailable'], ['R-SD-15', 'gateOut', 'vehicleFormat'], ['R-FI-24', 'gateOut', 'ewbValidity', null, { ewbThreshold: 50000, kmPerDay: 200 }], ['R-FI-23', 'invoice', 'priceValid'], ['R-SD-11', 'pdi', 'pdiSpec', null, { lsl: 7.9, usl: 8.1, sample: 13 }]],
+  grn: [['R-MM-13', 'post', 'gateEntryOpen'], ['R-MM-03', 'post', 'heatNoForSteel'], ['R-MM-16', 'post', 'challanUnique'], ['R-MM-17', 'post', 'overDeliveryTolerance', null, { steelPct: 2, otherPct: 0 }], ['R-MM-05', 'post', 'approvedSupplier'], ['R-MM-14', 'weigh', 'weighbridgeTolerance', null, { tolerancePct: 0.5 }]],
   lot: [['R-QM-02', 'decide', 'defectsWithinAc'], ['R-QM-03', 'decide', 'millTcVerified']],
-  prd: [['R-PP-07', 'confirm', 'firstOffApproved'], ['R-PP-08', 'confirm', 'scrapReason'], ['R-PP-11', 'confirm', 'dieNotLocked'], ['R-MM-19', 'confirm', 'componentsAvailable']],
-  apinv: [['R-FI-04', 'pay', 'vendorNotBlocked'], ['R-FI-08', 'pay', 'invoiceNotBlocked'], ['R-FI-01', 'pay', 'panGstinValidated']],
-  payrun: [['R-FI-13', 'approve', 'makerChecker']],
-  ppap: [['R-QM-05', 'submit', 'allElementsDone']],
-  '8d': [['R-QM-09', 'next', 'stepFilled']],
-  jwc: [['R-FI-27', 'flag', 'within365Days']],
-  proj: [['R-PS-01', 'commit', 'withinBudget']],
+  prd: [['R-PP-07', 'confirm', 'firstOffApproved'], ['R-PP-08', 'confirm', 'scrapReason'], ['R-PP-08', 'confirm', 'scrapRatio', null, { maxPct: 2 }], ['R-PP-11', 'confirm', 'dieNotLocked'], ['R-MM-19', 'confirm', 'componentsAvailable']],
+  die: [['R-PP-11', 'stroke', 'diePmDue', null, { warnPct: 90, lockPct: 100 }]],
+  apinv: [['R-FI-04', 'pay', 'vendorNotBlocked'], ['R-FI-08', 'pay', 'invoiceNotBlocked'], ['R-FI-01', 'pay', 'panGstinValidated'], ['R-FI-12', 'propose', 'paymentPriority', null, { msmeWindowDays: 7, dueWindowDays: 7 }]],
+  payrun: [['R-FI-13', 'approve', 'makerChecker'], ['R-FI-14', 'approve', 'approverByAmount', null, { cfoAbove: 5000000 }]],
+  ppap: [['R-QM-05', 'submit', 'allElementsDone', null, { elements: 18 }]],
+  '8d': [['R-QM-09', 'next', 'stepFilled'], ['R-QM-10', 'flag', 'closureTarget', null, { days: 21 }]],
+  jwc: [['R-FI-27', 'flag', 'within365Days', null, { days: 365, warnDays: 300, gstRate: 0.18 }], ['R-MM-11', 'receive', 'processLossAllowance', null, { allowancePct: 1 }]],
+  proj: [['R-PS-01', 'commit', 'withinBudget', null, { warnPct: 90 }]],
   rfqin: [['R-CR-01', 'advance', 'feasibilitySigned'], ['R-CR-03', 'lose', 'lossReasonGiven']],
   vend: [['R-FI-01', 'save', 'gstinContainsPan', 'gstin'], ['R-FI-02', 'save', 'udyamForMsme', 'udyamNo']],
-  downtime: [['R-PP-13', 'save', 'reasonForStoppage', 'category']],
+  downtime: [['R-PP-13', 'save', 'reasonForStoppage', 'category', { minutes: 5 }]],
   pricechg: [['R-SD-12', 'supplementary', 'pcrApproved']],
   fs: [['R-FI-22', 'closePeriod', 'closeTasksDone'], ['R-FI-11', 'closePeriod', 'noMsmeOverdue']],
+}
+// formulas the workbenches compute (target ← expression), evaluated in order
+const FORMULAS = {
+  plnord: [['R-PP-03', 'netRequirement', { op: 'sub', args: [{ op: 'add', args: ['gross', 'safetyStock'] }, 'stock', 'openOrders'] }, 'Net = gross + safety stock − stock − open orders']],
+  pricechg: [['R-SD-16', 'grossWeight', { op: 'mul', args: ['netWeight', 1.12] }, 'Gross weight = net weight × 1.12 (scrap)'], ['R-SD-16', 'priceDelta', { op: 'mul', args: [{ op: 'sub', args: ['newIndex', 'baseIndex'] }, 'grossWeight'] }, 'Price change per piece = (new index − base index) × gross weight']],
+  quotecost: [['R-CO-03', 'rmNet', { op: 'sub', args: [{ op: 'mul', args: ['gw', 'rm'] }, { op: 'mul', args: [{ op: 'sub', args: ['gw', 'nw'] }, 'sr'] }] }, 'RM net of scrap = gross wt × RM rate − scrap wt × scrap rate'],
+    ['R-CO-03', 'overheadAmt', { op: 'div', args: [{ op: 'mul', args: [{ op: 'add', args: ['rmNet', 'conv'] }, 'oh'] }, 100] }, 'Overheads = (RM + conversion) × overhead %'],
+    ['R-CO-03', 'profitAmt', { op: 'div', args: [{ op: 'mul', args: [{ op: 'add', args: ['rmNet', 'conv', 'overheadAmt'] }, 'pr'] }, 100] }, 'Profit = (RM + conversion + overheads) × profit %'],
+    ['R-CO-03', 'toolAmort', { op: 'div', args: ['tool', { op: 'mul', args: ['vol', 'yrs'] }] }, 'Tool amortisation = tool cost ÷ (volume × years)'],
+    ['R-CO-03', 'piecePrice', { op: 'add', args: ['rmNet', 'conv', 'overheadAmt', 'profitAmt', 'pk', 'fr', 'toolAmort'] }, 'Piece price = sum of all elements']],
+  sa: [['R-SD-06', 'openQty', { op: 'sub', args: ['cumScheduled', 'cumDispatched'] }, 'Open qty = cum. scheduled − cum. dispatched']],
 }
 const q = v => JSON.stringify(v)
 // optional fields written at runtime by the workbenches
@@ -66,8 +78,9 @@ for (const key of S.ORDER) {
   const add = (o) => R.push({ origin: org, ...o })
   const biz = S.RULES.filter(r => entityOfL5(r.o) === key)
   const acts = (ACTION_RULES[key] || [])
-  for (const r of biz) { const a = acts.filter(x => x[0] === r.id); if (a.length) a.forEach(x => add({ id: r.id, cls: r.c, kind: 'guard', title: r.t, logic: r.logic, origin: r.o, on: x[1], check: x[2], ...(x[3] ? { field: x[3] } : {}) })); else add({ id: r.id, cls: r.c, kind: 'policy', title: r.t, logic: r.logic, origin: r.o }) }
-  for (const x of acts) if (!biz.some(r => r.id === x[0])) { const r = S.RULES.find(y => y.id === x[0]); add({ id: x[0], cls: r ? r.c : 'field validation', kind: 'guard', title: r ? r.t : x[2], logic: r ? r.logic : '', origin: r ? r.o : org, on: x[1], check: x[2] }) }
+  for (const r of biz) { const a = acts.filter(x => x[0] === r.id); if (a.length) a.forEach(x => add({ id: r.id, cls: r.c, kind: 'guard', title: r.t, logic: r.logic, origin: r.o, on: x[1], check: x[2], ...(x[3] ? { field: x[3] } : {}), ...(x[4] ? { params: x[4] } : {}) })); else add({ id: r.id, cls: r.c, kind: 'policy', title: r.t, logic: r.logic, origin: r.o }) }
+  for (const x of acts) if (!biz.some(r => r.id === x[0])) { const r = S.RULES.find(y => y.id === x[0]); add({ id: x[0], cls: r ? r.c : 'field validation', kind: 'guard', title: r ? r.t : x[2], logic: r ? r.logic : '', origin: r ? r.o : org, on: x[1], check: x[2], ...(x[3] ? { field: x[3] } : {}), ...(x[4] ? { params: x[4] } : {}) }) }
+  for (const [id, target, expr, logic] of FORMULAS[key] || []) { const r = S.RULES.find(y => y.id === id); add({ id, cls: 'computed / derived', kind: 'formula', target, expr, title: r ? r.t : target, logic, origin: r ? r.o : org }) }
   const K = key.toUpperCase().replace(/[^A-Z0-9]/g, '')
   if (idF.t === 'id') { const [p, b] = idF.a.split(':'); add({ id: `${K}-NUM`, cls: 'numbering', kind: 'numbering', title: `Auto number ${idF.l}`, logic: `Next number = highest ${p}… + 1, gap-free`, field: idF.name, prefix: p, start: +b || 1000 }) }
   else if (isMaster(t)) add({ id: `${K}-KEY`, cls: 'numbering', kind: 'unique', title: `${idF.l} is the key`, logic: 'Entered by user, must be unique', fields: [idF.name] })
@@ -170,6 +183,7 @@ export const demoCalendar: DemoCalendar = { today: ${q(S.TODAY)}, fiscalYear: '2
 export const demoPeople: string[] = ${q(S.PEOPLE)}
 export const rawMaterialOf: Record<string, string> = ${q(S.RMOF)}
 export const weeklyVolume: Record<string, number> = ${q(S.WEEKLY)}
+export const distanceKm: Record<string, number> = { Haryana: 28, Maharashtra: 1410, Gujarat: 960, 'Tamil Nadu': 2240, Rajasthan: 110 }
 export const transporters: string[] = ['Sai Road Carriers', 'Own vehicle']
 export const jobworkMaterials: string[] = ['RBK-1023', 'SHF-2201', 'HSG-2305']
 export const shifts: string[] = ['A', 'B', 'C']

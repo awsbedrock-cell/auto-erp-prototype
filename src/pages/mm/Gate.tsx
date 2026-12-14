@@ -16,30 +16,31 @@ import { demoPeople } from '../../data/demo'
 import { millTcStatuses } from '../../data/demo'
 import { Badge, Button, Card, Field, FormGrid, Input, LinkButton, ReadOnly, RuleBox, Select, Split, Steps, Table } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
+import { DEMO, KIND, MTYPE, MVT, NR, SLOC, ST } from '../../data/codes'
 
 export function Gate() {
   useStore()
   const T = S.gate; const stamp = { createdBy: session.role, createdOn: today(), changedOn: today() }
-  const [step, setStep] = useState(0); const [ven, setVen] = useState('V20001'); const [poNo, setPo] = useState(''); const [veh, setVeh] = useState('HR55AK4410'); const [ch, setCh] = useState(''); const [chq, setChq] = useState(8000)
+  const [step, setStep] = useState(0); const [ven, setVen] = useState<string>(DEMO.V20001); const [poNo, setPo] = useState(''); const [veh, setVeh] = useState('HR55AK4410'); const [ch, setCh] = useState(''); const [chq, setChq] = useState(8000)
   const [gross, setGross] = useState(23140); const [tare, setTare] = useState(7110); const [heat, setHeat] = useState(''); const [coil, setCoil] = useState(''); const [mtc, setMtc] = useState('Verified'); const [rq, setRq] = useState(0)
   const [ge, setGe] = useState(''); const [out, setOut] = useState({ grn: '', lot: '' }); const [res, setRes] = useState<CheckResult[]>([])
-  const pos = poRows.filter(p => p.vendor === ven && p.status === 'Open' && material(p.material)); const po = pos.find(p => p.poNo === poNo) ?? pos[0]; const m = po ? material(po.material) : undefined
-  const steel = !!m && m.type === 'RM' && m.baseUom === 'KG'; const net = gross - tare
+  const pos = poRows.filter(p => p.vendor === ven && p.status === ST.Open && material(p.material)); const po = pos.find(p => p.poNo === poNo) ?? pos[0]; const m = po ? material(po.material) : undefined
+  const steel = !!m && m.type === MTYPE.RM && m.baseUom === MTYPE.KG; const net = gross - tare
   const create = () => { if (!ch) { toast(T.challanReq, 'bad'); return }
-    const no = nextNo('GE', 920000); gateRows.unshift({ gateEntry: no, direction: 'Inward', vehicleNo: veh.toUpperCase(), driver: pick(demoPeople), vendorCustomer: vendRows.find(v => v.vendorNo === ven)?.name ?? '', docRef: ch, weighbridgeGrossKg: 0, tareKg: 0, netKg: 0, inTime: nowTime(), outTime: '', status: 'Open', ...stamp })
-    setGe(no); setRes(runGuards('grn', 'post', {}, { gateEntry: no, vendor: ven, challan: ch, production: m?.type === 'RM' }).filter(r => r.id === 'R-MM-13' || r.id === 'R-MM-16' || r.id === 'R-MM-05')); setRq(steel ? net : chq); setStep(steel ? 1 : 2); commit(); toast(fill(T.created, { no })) }
-  const weigh = () => { wbRows.unshift({ slip: nextNo('WB', 45000), gateEntry: ge, grossKg: gross, tareKg: tare, netKg: net, challanKg: chq, variance: +((net - chq) / chq * 100).toFixed(2), tolerance: 0.5, status: Math.abs((net - chq) / chq * 100) <= 0.5 ? 'Within tolerance' : 'Out of tolerance', ...stamp })
+    const no = nextNo(NR.GE, 920000); gateRows.unshift({ gateEntry: no, direction: KIND.Inward, vehicleNo: veh.toUpperCase(), driver: pick(demoPeople), vendorCustomer: vendRows.find(v => v.vendorNo === ven)?.name ?? '', docRef: ch, weighbridgeGrossKg: 0, tareKg: 0, netKg: 0, inTime: nowTime(), outTime: '', status: 'Open', ...stamp })
+    setGe(no); setRes(runGuards('grn', 'post', {}, { gateEntry: no, vendor: ven, challan: ch, production: m?.type === MTYPE.RM }).filter(r => r.id === 'R-MM-13' || r.id === 'R-MM-16' || r.id === 'R-MM-05')); setRq(steel ? net : chq); setStep(steel ? 1 : 2); commit(); toast(fill(T.created, { no })) }
+  const weigh = () => { wbRows.unshift({ slip: nextNo(NR.WB, 45000), gateEntry: ge, grossKg: gross, tareKg: tare, netKg: net, challanKg: chq, variance: +((net - chq) / chq * 100).toFixed(2), tolerance: 0.5, status: Math.abs((net - chq) / chq * 100) <= 0.5 ? ST.WithinTolerance : ST.OutOfTolerance, ...stamp })
     setRes(runGuards('grn', 'weigh', {}, { net, challanKg: chq, price: po?.netPrice ?? 0 })); setRq(net); setStep(2); commit() }
   const post = () => { if (!po || !m) return
-    const r = runGuards('grn', 'post', {}, { gateEntry: ge, steel, heat, coil, vendor: ven, challan: ch, qty: rq, poQty: po.qty, production: m.type === 'RM' }); setRes(r); if (!allPass(r)) { commit(); return }
-    const b = nextNo('B', 2613000); batchRows.unshift({ batch: b, material: m.material, plant: m.plant, heatNo: heat || '—', coilNo: coil || '—', mill: 'JSW Vijayanagar', millTc: mtc, manufacturedOn: today(), shelfLifeExp: '', status: 'Quality', ...stamp })
-    addStock(m.material, rq, m.type === 'RM' ? 'RM01' : 'BO01', b, true); movement('101 GR', m.material, rq, 'Vendor', 'QI01', po.poNo)
-    const grn = nextNo('GRN', 5000901000); const lot = nextNo('IL', 890500)
-    grnRows.unshift({ grnNo: grn, gateEntry: ge, po: po.poNo, vendor: ven, material: m.material, qtyReceived: rq, challanQty: chq, batch: b, stockType: 'Quality', inspectionLot: lot, postingDate: today(), status: 'Posted', challanNo: ch, ...stamp })
-    const sz = m.baseUom === 'KG' ? 5 : (samplingRows.find(s => rq >= s.lotSizeFrom && rq <= s.lotSizeTo)?.sampleSize ?? 80)
-    lotRows.unshift({ lotNo: lot, origin: '01 GR', material: m.material, vendor: ven, batch: b, lotQty: rq, sampleSize: sz, defects: 0, millTc: mtc, usageDecision: 'Pending', decidedBy: '', status: 'Open', ...stamp })
-    po.status = rq >= po.qty ? 'Closed' : 'Open'; po.grStatus = rq >= po.qty ? 'Delivered' : 'Partial'; const g = gateRows.find(x => x.gateEntry === ge); if (g) g.status = 'Closed'
-    addDoc('GRN', grn, po.poNo, `${num(rq)} ${m.baseUom} ${m.material} ${b}`, 'MM'); setOut({ grn, lot }); setStep(3); commit(); toast(fill(T.grnDone, { grn, b, lot })) }
+    const r = runGuards('grn', 'post', {}, { gateEntry: ge, steel, heat, coil, vendor: ven, challan: ch, qty: rq, poQty: po.qty, production: m.type === MTYPE.RM }); setRes(r); if (!allPass(r)) { commit(); return }
+    const b = nextNo('B', 2613000); batchRows.unshift({ batch: b, material: m.material, plant: m.plant, heatNo: heat || '—', coilNo: coil || '—', mill: DEMO.JSWVijayanagar, millTc: mtc, manufacturedOn: today(), shelfLifeExp: '', status: 'Quality', ...stamp })
+    addStock(m.material, rq, m.type === MTYPE.RM ? SLOC.RM01 : SLOC.BO01, b, true); movement(MVT.C101GR, m.material, rq, DEMO.Vendor, SLOC.QI01, po.poNo)
+    const grn = nextNo(NR.GRN, 5000901000); const lot = nextNo(NR.IL, 890500)
+    grnRows.unshift({ grnNo: grn, gateEntry: ge, po: po.poNo, vendor: ven, material: m.material, qtyReceived: rq, challanQty: chq, batch: b, stockType: ST.Quality, inspectionLot: lot, postingDate: today(), status: ST.Posted, challanNo: ch, ...stamp })
+    const sz = m.baseUom === MTYPE.KG ? 5 : (samplingRows.find(s => rq >= s.lotSizeFrom && rq <= s.lotSizeTo)?.sampleSize ?? 80)
+    lotRows.unshift({ lotNo: lot, origin: KIND.C01GR, material: m.material, vendor: ven, batch: b, lotQty: rq, sampleSize: sz, defects: 0, millTc: mtc, usageDecision: ST.Pending, decidedBy: '', status: 'Open', ...stamp })
+    po.status = rq >= po.qty ? ST.Closed : ST.Open; po.grStatus = rq >= po.qty ? ST.Delivered : ST.Partial; const g = gateRows.find(x => x.gateEntry === ge); if (g) g.status = ST.Closed
+    addDoc(S.docType.grn, grn, po.poNo, `${num(rq)} ${m.baseUom} ${m.material} ${b}`, 'MM'); setOut({ grn, lot }); setStep(3); commit(); toast(fill(T.grnDone, { grn, b, lot })) }
   return (
     <>
       <WorkbenchHeader wb="gate" />

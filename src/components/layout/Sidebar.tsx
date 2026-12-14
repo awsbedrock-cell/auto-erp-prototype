@@ -5,6 +5,7 @@ import { S } from '../../strings'
 import { session, useStore } from '../../store/session'
 import { approvalRows } from '../../data/approval'
 import { Icon } from '../ui'
+import { DEMO, ST } from '../../data/codes'
 
 function Item({ to, label, icon, extra, active }: { to: string; label: string; icon?: string; extra?: React.ReactNode; active: boolean }) {
   return (
@@ -26,7 +27,7 @@ function Group({ icon, label, open, children }: { icon: string; label: string; o
 export function Sidebar({ open, onClose, onClient }: { open: boolean; onClose: () => void; onClient: () => void }) {
   useStore()
   const { pathname } = useLocation()
-  const pending = approvalRows.filter(a => a.st === 'Pending').length
+  const pending = approvalRows.filter(a => a.st === ST.Pending).length
   const mod = (m: string) => {
     const wbs = WORKBENCHES.filter(w => w.module === m)
     const ents = ENTITY_ORDER.filter(k => ENTITIES[k].meta.module === m)
@@ -56,7 +57,7 @@ export function Sidebar({ open, onClose, onClient }: { open: boolean; onClose: (
         </div>
         <button type="button" onClick={onClient} className="flex items-center gap-2.5 rounded-card border border-line bg-surface px-3 py-2 text-left shadow-card hover:border-primary-soft" title={S.nav.changeClient}>
           <span className="grid h-[30px] w-[30px] flex-none place-items-center rounded-full bg-peach font-bold">{session.role.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
-          <span className="min-w-0 flex-1"><b className="block text-[13px]">{session.role}</b><span className="text-xs text-subtle">{session.plant === 'ALL' ? S.nav.allPlants : session.plant}</span></span>
+          <span className="min-w-0 flex-1"><b className="block text-[13px]">{session.role}</b><span className="text-xs text-subtle">{session.plant === DEMO.AllPlants ? S.nav.allPlants : session.plant}</span></span>
         </button>
       </nav>
       {open && <div className="fixed inset-0 z-[79] bg-scrim/30 lg:hidden" onClick={onClose} />}

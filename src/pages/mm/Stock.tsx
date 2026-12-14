@@ -7,12 +7,13 @@ import { fill, lakh, money, num, sum } from '../../lib/format'
 import { session, useStore } from '../../store/session'
 import { Badge, Button, Card, Grid, HBars, Input, Modal, Select, Split, StatCard, Table } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
+import { DEMO, MTYPE } from '../../data/codes'
 
-const TYPES = ['RM', 'SFG', 'FG', 'BOP', 'CONS', 'PKG', 'SPR']
+const TYPES = ['RM', MTYPE.SFG, MTYPE.FG, MTYPE.BOP, MTYPE.CONS, MTYPE.PKG, MTYPE.SPR]
 export function Stock() {
   useStore()
   const T = S.stock; const [ty, setTy] = useState(''); const [q, setQ] = useState(''); const [mat, setMat] = useState<string | null>(null)
-  const mats = matRows.filter(m => (!ty || m.type === ty) && (session.plant === 'ALL' || m.plant === session.plant) && (!q || (m.material + m.description).toLowerCase().includes(q.toLowerCase())))
+  const mats = matRows.filter(m => (!ty || m.type === ty) && (session.plant === DEMO.AllPlants || m.plant === session.plant) && (!q || (m.material + m.description).toLowerCase().includes(q.toLowerCase())))
   const rows = mats.map(m => { const s = stockRows.filter(x => x.material === m.material); return { m, u: sum(s, x => x.unrestricted), qi: sum(s, x => x.quality), b: sum(s, x => x.blocked), val: sum(s, x => (x.unrestricted + x.quality + x.blocked) * m.standardPrice), age: Math.max(0, ...s.map(x => x.ageDays)) } })
   const price = (m: string) => matRows.find(x => x.material === m)?.standardPrice ?? 0
   const buckets: [string, number, number][] = [['0-30', 0, 30], ['31-90', 31, 90], ['91-180', 91, 180], ['181-365', 181, 365], ['>365', 366, 99999]]

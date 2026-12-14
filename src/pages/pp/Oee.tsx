@@ -11,18 +11,19 @@ import { ddShort, fill, groupBy, num, sum, today } from '../../lib/format'
 import { commit, nextNo, recordRule, session, toast, useStore } from '../../store/session'
 import { Badge, Button, Card, Field, FormGrid, Grid, HBars, Input, LineChart, Modal, Select, Split, StatCard, Table } from '../../components/ui'
 import { WorkbenchHeader } from '../../components/governance/WorkbenchHeader'
+import { DEMO, KIND, NR, ST } from '../../data/codes'
 
 export function Oee() {
   useStore()
-  const T = S.oee; const [wc, setWc] = useState('PR-400'); const [log, setLog] = useState(false); const [cat, setCat] = useState(''); const [min, setMin] = useState(35); const [rem, setRem] = useState(T.defaultRemark)
+  const T = S.oee; const [wc, setWc] = useState<string>(DEMO.PR400); const [log, setLog] = useState(false); const [cat, setCat] = useState(''); const [min, setMin] = useState(35); const [rem, setRem] = useState(T.defaultRemark)
   const w = wcRows.find(x => x.workCentre === wc)!; const rows = oeeRows.filter(o => o.workCentre === wc).sort((a, b) => a.date.localeCompare(b.date)); const last = rows[rows.length - 1]
   const par = Object.entries(groupBy(downtimeRows.filter(d => d.workCentre === wc), d => d.category)).map(([label, a]) => ({ label, value: sum(a, d => d.minutes) })).sort((a, b) => b.value - a.value)
   const save = () => { const stamp = { createdBy: session.role, createdOn: today(), changedOn: today() }
-    const rec: DowntimeLog = { entry: nextNo('DT-', 5900), workCentre: wc, date: today(), shift: 'A', category: cat, minutes: min, remarks: rem, status: 'Open', ...stamp }
+    const rec: DowntimeLog = { entry: nextNo(NR.Dt, 5900), workCentre: wc, date: today(), shift: 'A', category: cat, minutes: min, remarks: rem, status: ST.Open, ...stamp }
     const g = runGuards('downtime', 'save', rec); if (g.some(x => x.ok === false)) { toast(g[0].msg, 'bad'); return }
     downtimeRows.unshift(rec); last.downtimeMin += min; last.availability = +((last.plannedMin - last.downtimeMin) / last.plannedMin * 100).toFixed(1); last.oee = +(last.availability * last.performance * last.quality / 10000).toFixed(1)
-    if (cat === 'Breakdown') { w.status = 'Breakdown'; const eq = eqRows.find(e => /press/i.test(e.description)) ?? eqRows[0]; const no = nextNo('MN', 100900)
-      notifRows.unshift({ notification: no, type: 'M1 Breakdown', equipment: eq.equipment, reportedBy: session.role, reportedAt: today(), problem: rem, breakdown: 'Yes', downtimeHrs: +(min / 60).toFixed(1), status: 'Open', ...stamp }); recordRule('R-PM-01', true, no, T.log); toast(fill(T.breakdown, { n: no }), 'warn') }
+    if (cat === ST.Breakdown) { w.status = ST.Breakdown; const eq = eqRows.find(e => /press/i.test(e.description)) ?? eqRows[0]; const no = nextNo(NR.MN, 100900)
+      notifRows.unshift({ notification: no, type: KIND.M1Breakdown, equipment: eq.equipment, reportedBy: session.role, reportedAt: today(), problem: rem, breakdown: ST.Yes, downtimeHrs: +(min / 60).toFixed(1), status: ST.Open, ...stamp }); recordRule('R-PM-01', true, no, T.log); toast(fill(T.breakdown, { n: no }), 'warn') }
     setLog(false); commit(); toast(fill(T.logged, { n: last.oee })) }
   return (
     <>

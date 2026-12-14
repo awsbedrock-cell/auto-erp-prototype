@@ -6,6 +6,7 @@ import { matRows } from '../data/mat'
 import { mvtRows } from '../data/mvt'
 import { session, nextNo } from './session'
 import { today } from '../lib/format'
+import { DEMO, ST } from '../data/codes'
 
 /** Key of an entity in the registry (data/index.ts). */
 export type EntityKey = string
@@ -16,7 +17,7 @@ export const idOf = (key: string, r: Row) => String(r[ENTITIES[key].meta.idField
 export const findRow = (key: string, id: string) => rowsOf(key).find(r => idOf(key, r) === String(id))
 export const plantRows = (key: string): Row[] => {
   const rows = rowsOf(key)
-  if (session.plant === 'ALL' || !ENTITIES[key].meta.fields.some(f => f.name === 'plant')) return rows
+  if (session.plant === DEMO.AllPlants || !ENTITIES[key].meta.fields.some(f => f.name === 'plant')) return rows
   return rows.filter(r => !r.plant || r.plant === session.plant)
 }
 export const labelOf = (key: string, id: string) => {
@@ -37,9 +38,9 @@ export function takeStock(m: string, q: number, prefix?: string) {
   return q - left
 }
 export function addStock(m: string, q: number, storageLoc: string, batch: string, quality = false) {
-  const row: StockItem = { material: m, plant: material(m)?.plant ?? 'P100', storageLoc, batch, unrestricted: quality ? 0 : q, quality: quality ? q : 0, blocked: 0, value: Math.round(q * priceOf(m)), lastMovement: today(), ageDays: 0, status: 'Active', createdBy: session.role, createdOn: today(), changedOn: today() }
+  const row: StockItem = { material: m, plant: material(m)?.plant ?? DEMO.P100, storageLoc, batch, unrestricted: quality ? 0 : q, quality: quality ? q : 0, blocked: 0, value: Math.round(q * priceOf(m)), lastMovement: today(), ageDays: 0, status: ST.Active, createdBy: session.role, createdOn: today(), changedOn: today() }
   stockRows.unshift(row)
 }
 export function movement(type: string, m: string, q: number, from: string, to: string, ref: string) {
-  mvtRows.unshift({ matDoc: nextNo('49', 900000), movementType: type, material: m, qty: q, batch: '', fromSloc: from, toSloc: to, postingDate: today(), reference: ref, status: 'Posted', createdBy: session.role, createdOn: today(), changedOn: today() })
+  mvtRows.unshift({ matDoc: nextNo('49', 900000), movementType: type, material: m, qty: q, batch: '', fromSloc: from, toSloc: to, postingDate: today(), reference: ref, status: ST.Posted, createdBy: session.role, createdOn: today(), changedOn: today() })
 }
