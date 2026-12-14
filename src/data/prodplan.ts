@@ -1,0 +1,62 @@
+// Entity: Daily production plan — PP02 - Demand and Planning. Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface DailyProductionPlan {
+  date: string
+  shift: string
+  workCentre: string
+  material: string
+  planQty: number
+  die: string
+  operator: string
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const prodplanMeta: EntityMeta = {"key":"prodplan","file":"prodplan","type":"DailyProductionPlan","title":"Daily production plan","module":"PP","area":"PP02 - Demand and Planning","idField":"date","master":false,"report":true,"transactional":false,"origins":["PP02A01-04","PP05B01-01"],"fields":[{"name":"date","label":"Date","kind":"date"},{"name":"shift","label":"Shift","kind":"pick","options":["A","B","C"]},{"name":"workCentre","label":"Work centre","kind":"ref","ref":"wc"},{"name":"material","label":"Material","kind":"ref","ref":"mat"},{"name":"planQty","label":"Plan qty","kind":"qty"},{"name":"die","label":"Die","kind":"text"},{"name":"operator","label":"Operator","kind":"person"},{"name":"status","label":"Status","kind":"st","options":["Planned","In process","Completed"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const prodplanSpec: EntitySpec = {"date":{"label":"Date","required":true,"type":"date"},"shift":{"label":"Shift","enum":["A","B","C"]},"workCentre":{"label":"Work centre","required":true},"material":{"label":"Material","required":true},"planQty":{"label":"Plan qty","type":"number","min":0},"die":{"label":"Die"},"operator":{"label":"Operator"},"status":{"label":"Status","enum":["Planned","In process","Completed"]}}
+
+export const prodplanRules: RuleSpec[] = [{"origin":"PP02A01-04","id":"PRODPLAN-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"PP02A01-04","id":"PRODPLAN-FLOW","cls":"status flow","kind":"flow","field":"status","states":["Planned","In process","Completed"],"title":"Status flow","logic":"Planned → In process → Completed"},{"origin":"PP02A01-04","id":"PRODPLAN-REQ","cls":"completeness / maker-checker","kind":"spec","title":"Complete before save","logic":"All mandatory fields filled before save"},{"origin":"PP02A01-04","id":"PRODPLAN-AGE","cls":"computed / derived","kind":"compute","target":"daysInStatus","expr":{"op":"daysSince","args":["changedOn"]},"title":"Days in current status","logic":"Today − changed on"},{"origin":"PP02A01-04","id":"PRODPLAN-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Work centres, Material master"},{"origin":"PP02A01-04","id":"PRODPLAN-AGEING","cls":"time-based jobs","kind":"flag","check":"openTooLong","field":"status","value":30,"title":"Open more than 30 days","logic":"Open / pending records older than 30 days are flagged"},{"origin":"PP02A01-04","id":"PRODPLAN-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: PPC, Production Head"},{"origin":"PP02A01-04","id":"PRODPLAN-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"PP02A01-04","id":"PRODPLAN-REF-workCentre","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"workCentre","ref":"wc","title":"Work centre must exist","logic":"Work centre must exist in Work centres; referenced records cannot be deleted"},{"origin":"PP02A01-04","id":"PRODPLAN-REF-material","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"material","ref":"mat","title":"Material must exist","logic":"Material must exist in Material master; referenced records cannot be deleted"}]
+
+export const prodplanRows: DailyProductionPlan[] = [
+  {"date":"2026-12-15","shift":"B","workCentre":"CN-TRN1","material":"PLT-9001","planQty":1766,"die":"General","operator":"D. Singh","status":"Planned","createdBy":"M. Joshi","createdOn":"2026-08-30","changedOn":"2026-12-08"},
+  {"date":"2026-12-19","shift":"A","workCentre":"CN-TRN1","material":"PK-BIN64","planQty":2607,"die":"General","operator":"H. Mehta","status":"Planned","createdBy":"T. Nair","createdOn":"2026-10-20","changedOn":"2026-11-25"},
+  {"date":"2026-12-17","shift":"A","workCentre":"PR-400","material":"HNG-5502","planQty":653,"die":"Standard","operator":"P. Iyer","status":"Planned","createdBy":"M. Joshi","createdOn":"2026-11-07","changedOn":"2026-12-04"},
+  {"date":"2026-12-20","shift":"B","workCentre":"PT-ED1","material":"BO-WN08","planQty":885,"die":"Standard","operator":"R. Sharma","status":"Planned","createdBy":"K. Reddy","createdOn":"2026-12-03","changedOn":"2026-12-09"},
+  {"date":"2026-12-17","shift":"B","workCentre":"AS-01","material":"RM-CR12","planQty":5433,"die":"Regular","operator":"H. Mehta","status":"Planned","createdBy":"M. Joshi","createdOn":"2026-09-07","changedOn":"2026-11-29"},
+  {"date":"2026-12-16","shift":"A","workCentre":"CN-TRN1","material":"BO-HB825","planQty":4588,"die":"Regular","operator":"N. Gupta","status":"Planned","createdBy":"N. Gupta","createdOn":"2026-10-24","changedOn":"2026-12-12"},
+  {"date":"2026-12-20","shift":"A","workCentre":"CN-VMC2","material":"RM-HR25","planQty":5063,"die":"Standard","operator":"N. Gupta","status":"Planned","createdBy":"D. Singh","createdOn":"2026-08-27","changedOn":"2026-11-27"},
+  {"date":"2026-12-16","shift":"A","workCentre":"CN-TRN1","material":"RM-EN8R","planQty":1333,"die":"Standard","operator":"A. Verma","status":"Planned","createdBy":"T. Nair","createdOn":"2026-11-25","changedOn":"2026-12-13"},
+  {"date":"2026-12-14","shift":"B","workCentre":"PR-400","material":"SEAT-4410","planQty":5111,"die":"General","operator":"M. Joshi","status":"Planned","createdBy":"A. Verma","createdOn":"2026-09-04","changedOn":"2026-12-02"},
+  {"date":"2026-12-16","shift":"C","workCentre":"WL-SPT2","material":"RM-GI08","planQty":2992,"die":"Regular","operator":"J. Bhatia","status":"Planned","createdBy":"M. Joshi","createdOn":"2026-11-05","changedOn":"2026-11-25"},
+  {"date":"2026-12-18","shift":"A","workCentre":"CN-TRN1","material":"BRK-2101","planQty":4974,"die":"Standard","operator":"K. Reddy","status":"In process","createdBy":"R. Sharma","createdOn":"2026-08-25","changedOn":"2026-11-14"},
+  {"date":"2026-12-18","shift":"B","workCentre":"PR-PRG","material":"SHF-2201","planQty":503,"die":"Standard","operator":"N. Gupta","status":"Planned","createdBy":"P. Iyer","createdOn":"2026-10-29","changedOn":"2026-12-05"},
+  {"date":"2026-12-17","shift":"C","workCentre":"WL-SPT2","material":"SEAT-4410","planQty":2894,"die":"Standard","operator":"N. Gupta","status":"In process","createdBy":"H. Mehta","createdOn":"2026-08-24","changedOn":"2026-12-10"},
+  {"date":"2026-12-14","shift":"C","workCentre":"WL-SPT2","material":"PK-BIN64","planQty":2023,"die":"Standard","operator":"H. Mehta","status":"In process","createdBy":"S. Kulkarni","createdOn":"2026-09-16","changedOn":"2026-12-11"},
+  {"date":"2026-12-20","shift":"B","workCentre":"PT-ED1","material":"HNG-5502","planQty":3881,"die":"Regular","operator":"R. Sharma","status":"Completed","createdBy":"T. Nair","createdOn":"2026-12-05","changedOn":"2026-11-24"},
+  {"date":"2026-12-19","shift":"C","workCentre":"PR-150","material":"SEAT-4410","planQty":1323,"die":"Standard","operator":"R. Sharma","status":"In process","createdBy":"T. Nair","createdOn":"2026-09-11","changedOn":"2026-11-17"},
+  {"date":"2026-12-20","shift":"B","workCentre":"PT-ED1","material":"BO-HB825","planQty":1336,"die":"Standard","operator":"V. Patil","status":"In process","createdBy":"V. Patil","createdOn":"2026-08-29","changedOn":"2026-11-24"},
+  {"date":"2026-12-16","shift":"B","workCentre":"CN-VMC2","material":"RBK-1023","planQty":3105,"die":"General","operator":"N. Gupta","status":"Planned","createdBy":"S. Kulkarni","createdOn":"2026-12-09","changedOn":"2026-11-22"},
+  {"date":"2026-12-20","shift":"B","workCentre":"PR-150","material":"PNL-6101","planQty":2489,"die":"Regular","operator":"S. Kulkarni","status":"Planned","createdBy":"A. Verma","createdOn":"2026-11-09","changedOn":"2026-11-28"},
+  {"date":"2026-12-14","shift":"B","workCentre":"CN-VMC2","material":"SHF-2201","planQty":5808,"die":"Standard","operator":"A. Verma","status":"Planned","createdBy":"P. Iyer","createdOn":"2026-11-14","changedOn":"2026-11-22"},
+  {"date":"2026-12-18","shift":"A","workCentre":"CN-VMC1","material":"BO-WN10","planQty":3208,"die":"Standard","operator":"M. Joshi","status":"In process","createdBy":"N. Gupta","createdOn":"2026-11-02","changedOn":"2026-12-04"},
+  {"date":"2026-12-17","shift":"B","workCentre":"PT-ED1","material":"CN-CO2","planQty":5201,"die":"Regular","operator":"R. Sharma","status":"Planned","createdBy":"N. Gupta","createdOn":"2026-09-15","changedOn":"2026-12-03"},
+  {"date":"2026-12-14","shift":"B","workCentre":"CN-TRN1","material":"BRK-7203","planQty":2146,"die":"Regular","operator":"T. Nair","status":"Planned","createdBy":"A. Verma","createdOn":"2026-10-28","changedOn":"2026-12-13"},
+  {"date":"2026-12-14","shift":"A","workCentre":"AS-01","material":"RBK-1023","planQty":2619,"die":"Standard","operator":"S. Kulkarni","status":"Planned","createdBy":"N. Gupta","createdOn":"2026-10-14","changedOn":"2026-12-01"},
+  {"date":"2026-12-16","shift":"C","workCentre":"WL-SPT2","material":"BLK-1023","planQty":1099,"die":"General","operator":"H. Mehta","status":"Completed","createdBy":"N. Gupta","createdOn":"2026-09-25","changedOn":"2026-12-11"},
+  {"date":"2026-12-17","shift":"A","workCentre":"PR-250","material":"RM-HR30","planQty":3541,"die":"Standard","operator":"J. Bhatia","status":"Planned","createdBy":"R. Sharma","createdOn":"2026-10-06","changedOn":"2026-11-28"},
+  {"date":"2026-12-16","shift":"B","workCentre":"QA-PDI","material":"RM-HR25","planQty":4427,"die":"Regular","operator":"M. Joshi","status":"Planned","createdBy":"N. Gupta","createdOn":"2026-09-06","changedOn":"2026-11-30"},
+  {"date":"2026-12-20","shift":"A","workCentre":"CN-TRN1","material":"BO-RB12","planQty":1850,"die":"General","operator":"V. Patil","status":"In process","createdBy":"S. Kulkarni","createdOn":"2026-11-19","changedOn":"2026-11-28"},
+  {"date":"2026-12-19","shift":"B","workCentre":"AS-01","material":"BRK-1024","planQty":597,"die":"Regular","operator":"R. Sharma","status":"In process","createdBy":"M. Joshi","createdOn":"2026-10-23","changedOn":"2026-12-12"},
+  {"date":"2026-12-16","shift":"C","workCentre":"PT-ED1","material":"CN-ED01","planQty":1691,"die":"General","operator":"D. Singh","status":"Planned","createdBy":"A. Verma","createdOn":"2026-10-07","changedOn":"2026-11-27"},
+  {"date":"2026-12-14","shift":"C","workCentre":"CN-VMC2","material":"BRK-2101","planQty":5287,"die":"Regular","operator":"P. Iyer","status":"Planned","createdBy":"K. Reddy","createdOn":"2026-10-05","changedOn":"2026-11-23"},
+  {"date":"2026-12-18","shift":"A","workCentre":"CN-VMC2","material":"RM-HR30","planQty":1415,"die":"Regular","operator":"H. Mehta","status":"Planned","createdBy":"D. Singh","createdOn":"2026-09-12","changedOn":"2026-11-23"},
+  {"date":"2026-12-14","shift":"A","workCentre":"WL-ROB1","material":"RM-EN8R","planQty":2543,"die":"Standard","operator":"P. Iyer","status":"Planned","createdBy":"R. Sharma","createdOn":"2026-09-10","changedOn":"2026-12-06"},
+  {"date":"2026-12-15","shift":"A","workCentre":"PR-400","material":"PK-BIN64","planQty":1717,"die":"General","operator":"S. Kulkarni","status":"In process","createdBy":"K. Reddy","createdOn":"2026-08-20","changedOn":"2026-12-08"},
+  {"date":"2026-12-16","shift":"B","workCentre":"CN-VMC1","material":"WLD-2101","planQty":1155,"die":"General","operator":"S. Kulkarni","status":"Planned","createdBy":"K. Reddy","createdOn":"2026-10-05","changedOn":"2026-11-19"},
+  {"date":"2026-12-14","shift":"A","workCentre":"PT-ED1","material":"BRK-1024","planQty":1313,"die":"General","operator":"J. Bhatia","status":"In process","createdBy":"V. Patil","createdOn":"2026-11-17","changedOn":"2026-11-17"}
+]

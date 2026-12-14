@@ -1,0 +1,6 @@
+// String layer — all user-facing copy. Import S and read S.<area>.<key>.
+import { common } from './common'
+import { pages } from './pages'
+import { ruleText } from './rules'
+import { tiles, wb } from './workbenches'
+export const S = { ...common, ...pages, wb, tiles, rules: ruleText }

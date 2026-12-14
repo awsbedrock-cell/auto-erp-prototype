@@ -1,0 +1,53 @@
+// Entity: Mill test certificates — QM02 - Incoming Quality. Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface MillTestCertificate {
+  mtc: string
+  vendor: string
+  heatNo: string
+  grade: string
+  c: number
+  mn: number
+  yieldMpa: number
+  utsMpa: number
+  elongation: number
+  verified: string
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const millcertMeta: EntityMeta = {"key":"millcert","file":"millcert","type":"MillTestCertificate","title":"Mill test certificates","module":"QM","area":"QM02 - Incoming Quality","idField":"mtc","master":false,"report":false,"transactional":true,"origins":[],"fields":[{"name":"mtc","label":"MTC","kind":"id","prefix":"MTC-"},{"name":"vendor","label":"Vendor","kind":"ref","ref":"vend"},{"name":"heatNo","label":"Heat no","kind":"doc"},{"name":"grade","label":"Grade","kind":"pick","options":["IS 513 D","IS 513 DD","IS 2062 E250","EN8"]},{"name":"c","label":"C %","kind":"num"},{"name":"mn","label":"Mn %","kind":"num"},{"name":"yieldMpa","label":"Yield MPa","kind":"qty"},{"name":"utsMpa","label":"UTS MPa","kind":"qty"},{"name":"elongation","label":"Elongation %","kind":"pct"},{"name":"verified","label":"Verified","kind":"pick","options":["Yes","No","Mismatch"]},{"name":"status","label":"Status","kind":"st","options":["Verified","Pending","Mismatch"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const millcertSpec: EntitySpec = {"mtc":{"label":"MTC","required":true},"vendor":{"label":"Vendor"},"heatNo":{"label":"Heat no"},"grade":{"label":"Grade","enum":["IS 513 D","IS 513 DD","IS 2062 E250","EN8"]},"c":{"label":"C %","type":"number","min":0},"mn":{"label":"Mn %","type":"number","min":0},"yieldMpa":{"label":"Yield MPa","type":"number","min":0},"utsMpa":{"label":"UTS MPa","type":"number","min":0},"elongation":{"label":"Elongation %","type":"number","min":0,"max":100},"verified":{"label":"Verified","enum":["Yes","No","Mismatch"]},"status":{"label":"Status","enum":["Verified","Pending","Mismatch"]}}
+
+export const millcertRules: RuleSpec[] = [{"origin":"","id":"MILLCERT-NUM","cls":"numbering","kind":"numbering","title":"Auto number MTC","logic":"Next number = highest MTC-… + 1, gap-free","field":"mtc","prefix":"MTC-","start":5000},{"origin":"","id":"MILLCERT-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"","id":"MILLCERT-FLOW","cls":"status flow","kind":"flow","field":"status","states":["Verified","Pending","Mismatch"],"title":"Status flow","logic":"Verified → Pending → Mismatch"},{"origin":"","id":"MILLCERT-REQ","cls":"completeness / maker-checker","kind":"spec","title":"Complete before save","logic":"All mandatory fields filled before save"},{"origin":"","id":"MILLCERT-AGE","cls":"computed / derived","kind":"compute","target":"daysInStatus","expr":{"op":"daysSince","args":["changedOn"]},"title":"Days in current status","logic":"Today − changed on"},{"origin":"","id":"MILLCERT-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Vendors (BP)"},{"origin":"","id":"MILLCERT-AGEING","cls":"time-based jobs","kind":"flag","check":"openTooLong","field":"status","value":30,"title":"Open more than 30 days","logic":"Open / pending records older than 30 days are flagged"},{"origin":"","id":"MILLCERT-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: Superadmin only"},{"origin":"","id":"MILLCERT-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"","id":"MILLCERT-REF-vendor","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"vendor","ref":"vend","title":"Vendor must exist","logic":"Vendor must exist in Vendors (BP); referenced records cannot be deleted"},{"origin":"","id":"MILLCERT-UNIQ","cls":"idempotency / duplicates","kind":"unique","fields":["mtc"],"title":"Unique MTC","logic":"Duplicate keys are rejected"}]
+
+export const millcertRows: MillTestCertificate[] = [
+  {"mtc":"MTC-5001","vendor":"V20009","heatNo":"H21844","grade":"IS 513 DD","c":0.083,"mn":0.39,"yieldMpa":241,"utsMpa":334,"elongation":28.5,"verified":"Mismatch","status":"Verified","createdBy":"S. Kulkarni","createdOn":"2026-10-23","changedOn":"2026-11-14"},
+  {"mtc":"MTC-5002","vendor":"V20012","heatNo":"H14490","grade":"EN8","c":0.097,"mn":0.27,"yieldMpa":193,"utsMpa":334,"elongation":30.2,"verified":"No","status":"Verified","createdBy":"M. Joshi","createdOn":"2026-09-25","changedOn":"2026-11-20"},
+  {"mtc":"MTC-5003","vendor":"V20014","heatNo":"H44241","grade":"EN8","c":0.101,"mn":0.29,"yieldMpa":233,"utsMpa":344,"elongation":34.9,"verified":"Mismatch","status":"Verified","createdBy":"D. Singh","createdOn":"2026-09-16","changedOn":"2026-11-29"},
+  {"mtc":"MTC-5004","vendor":"V20012","heatNo":"H80893","grade":"IS 513 D","c":0.056,"mn":0.58,"yieldMpa":268,"utsMpa":406,"elongation":30.5,"verified":"Yes","status":"Pending","createdBy":"R. Sharma","createdOn":"2026-09-01","changedOn":"2026-12-05"},
+  {"mtc":"MTC-5005","vendor":"V20006","heatNo":"H16786","grade":"IS 513 D","c":0.105,"mn":0.44,"yieldMpa":208,"utsMpa":391,"elongation":39.5,"verified":"No","status":"Verified","createdBy":"P. Iyer","createdOn":"2026-08-27","changedOn":"2026-12-09"},
+  {"mtc":"MTC-5006","vendor":"V20001","heatNo":"H91325","grade":"IS 513 DD","c":0.089,"mn":0.4,"yieldMpa":295,"utsMpa":353,"elongation":31.4,"verified":"Mismatch","status":"Pending","createdBy":"S. Kulkarni","createdOn":"2026-09-09","changedOn":"2026-12-04"},
+  {"mtc":"MTC-5007","vendor":"V20006","heatNo":"H90143","grade":"EN8","c":0.071,"mn":0.5,"yieldMpa":256,"utsMpa":379,"elongation":28.1,"verified":"Yes","status":"Verified","createdBy":"R. Sharma","createdOn":"2026-12-10","changedOn":"2026-11-29"},
+  {"mtc":"MTC-5008","vendor":"V20013","heatNo":"H70389","grade":"IS 513 DD","c":0.04,"mn":0.47,"yieldMpa":258,"utsMpa":380,"elongation":29.7,"verified":"No","status":"Pending","createdBy":"R. Sharma","createdOn":"2026-09-18","changedOn":"2026-12-11"},
+  {"mtc":"MTC-5009","vendor":"V20013","heatNo":"H19227","grade":"IS 2062 E250","c":0.051,"mn":0.58,"yieldMpa":180,"utsMpa":363,"elongation":41.4,"verified":"Mismatch","status":"Pending","createdBy":"J. Bhatia","createdOn":"2026-11-20","changedOn":"2026-12-10"},
+  {"mtc":"MTC-5010","vendor":"V20009","heatNo":"H45140","grade":"EN8","c":0.053,"mn":0.25,"yieldMpa":254,"utsMpa":411,"elongation":34,"verified":"No","status":"Verified","createdBy":"S. Kulkarni","createdOn":"2026-11-21","changedOn":"2026-12-09"},
+  {"mtc":"MTC-5011","vendor":"V20012","heatNo":"H98297","grade":"IS 513 DD","c":0.055,"mn":0.22,"yieldMpa":207,"utsMpa":357,"elongation":39.3,"verified":"Yes","status":"Verified","createdBy":"H. Mehta","createdOn":"2026-08-24","changedOn":"2026-12-05"},
+  {"mtc":"MTC-5012","vendor":"V20003","heatNo":"H63979","grade":"IS 2062 E250","c":0.045,"mn":0.5,"yieldMpa":210,"utsMpa":386,"elongation":38.3,"verified":"Yes","status":"Pending","createdBy":"M. Joshi","createdOn":"2026-09-15","changedOn":"2026-11-23"},
+  {"mtc":"MTC-5013","vendor":"V20013","heatNo":"H36727","grade":"IS 513 DD","c":0.1,"mn":0.47,"yieldMpa":200,"utsMpa":323,"elongation":31.6,"verified":"Mismatch","status":"Pending","createdBy":"R. Sharma","createdOn":"2026-11-12","changedOn":"2026-11-30"},
+  {"mtc":"MTC-5014","vendor":"V20001","heatNo":"H52167","grade":"IS 513 DD","c":0.045,"mn":0.26,"yieldMpa":290,"utsMpa":332,"elongation":31.8,"verified":"No","status":"Pending","createdBy":"H. Mehta","createdOn":"2026-12-13","changedOn":"2026-12-14"},
+  {"mtc":"MTC-5015","vendor":"V20014","heatNo":"H77234","grade":"EN8","c":0.053,"mn":0.46,"yieldMpa":227,"utsMpa":292,"elongation":36.8,"verified":"No","status":"Verified","createdBy":"D. Singh","createdOn":"2026-12-01","changedOn":"2026-11-29"},
+  {"mtc":"MTC-5016","vendor":"V20007","heatNo":"H98299","grade":"EN8","c":0.067,"mn":0.48,"yieldMpa":188,"utsMpa":325,"elongation":41.6,"verified":"Yes","status":"Verified","createdBy":"D. Singh","createdOn":"2026-09-03","changedOn":"2026-11-29"},
+  {"mtc":"MTC-5017","vendor":"V20012","heatNo":"H88693","grade":"IS 513 D","c":0.107,"mn":0.39,"yieldMpa":270,"utsMpa":334,"elongation":28.8,"verified":"No","status":"Verified","createdBy":"S. Kulkarni","createdOn":"2026-10-22","changedOn":"2026-12-01"},
+  {"mtc":"MTC-5018","vendor":"V20006","heatNo":"H79024","grade":"EN8","c":0.051,"mn":0.5,"yieldMpa":248,"utsMpa":400,"elongation":32.4,"verified":"Yes","status":"Verified","createdBy":"D. Singh","createdOn":"2026-08-16","changedOn":"2026-12-06"},
+  {"mtc":"MTC-5019","vendor":"V20006","heatNo":"H66418","grade":"EN8","c":0.061,"mn":0.36,"yieldMpa":268,"utsMpa":417,"elongation":29.2,"verified":"Mismatch","status":"Pending","createdBy":"J. Bhatia","createdOn":"2026-11-15","changedOn":"2026-11-21"},
+  {"mtc":"MTC-5020","vendor":"V20005","heatNo":"H40920","grade":"IS 513 DD","c":0.08,"mn":0.41,"yieldMpa":228,"utsMpa":294,"elongation":37.2,"verified":"No","status":"Verified","createdBy":"M. Joshi","createdOn":"2026-09-14","changedOn":"2026-11-17"},
+  {"mtc":"MTC-5021","vendor":"V20007","heatNo":"H99192","grade":"IS 513 D","c":0.042,"mn":0.51,"yieldMpa":288,"utsMpa":390,"elongation":39.3,"verified":"Mismatch","status":"Verified","createdBy":"K. Reddy","createdOn":"2026-11-29","changedOn":"2026-11-14"},
+  {"mtc":"MTC-5022","vendor":"V20010","heatNo":"H67943","grade":"IS 2062 E250","c":0.043,"mn":0.48,"yieldMpa":259,"utsMpa":281,"elongation":36.7,"verified":"No","status":"Pending","createdBy":"K. Reddy","createdOn":"2026-11-26","changedOn":"2026-11-25"},
+  {"mtc":"MTC-5023","vendor":"V20013","heatNo":"H73036","grade":"EN8","c":0.082,"mn":0.41,"yieldMpa":267,"utsMpa":332,"elongation":37.4,"verified":"Mismatch","status":"Verified","createdBy":"D. Singh","createdOn":"2026-09-13","changedOn":"2026-12-09"},
+  {"mtc":"MTC-5024","vendor":"V20007","heatNo":"H29544","grade":"IS 513 DD","c":0.085,"mn":0.27,"yieldMpa":223,"utsMpa":300,"elongation":29.2,"verified":"No","status":"Verified","createdBy":"R. Sharma","createdOn":"2026-10-30","changedOn":"2026-11-20"}
+]

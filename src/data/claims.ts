@@ -1,0 +1,37 @@
+// Entity: Distributor scheme claims — CR05 - Aftermarket (if applicable). Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface DistributorSchemeClaim {
+  claim: string
+  distributor: string
+  scheme: string
+  claimed: number
+  validated: number
+  creditNote: string
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const claimsMeta: EntityMeta = {"key":"claims","file":"claims","type":"DistributorSchemeClaim","title":"Distributor scheme claims","module":"CRM","area":"CR05 - Aftermarket (if applicable)","idField":"claim","master":false,"report":false,"transactional":true,"origins":["CR05A01-02"],"fields":[{"name":"claim","label":"Claim","kind":"id","prefix":"DCL-"},{"name":"distributor","label":"Distributor","kind":"ref","ref":"cust"},{"name":"scheme","label":"Scheme","kind":"ref","ref":"scheme"},{"name":"claimed","label":"Claimed ₹","kind":"money"},{"name":"validated","label":"Validated ₹","kind":"money"},{"name":"creditNote","label":"Credit note","kind":"doc"},{"name":"status","label":"Status","kind":"st","options":["Approved","Pending","Rejected"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const claimsSpec: EntitySpec = {"claim":{"label":"Claim","required":true},"distributor":{"label":"Distributor"},"scheme":{"label":"Scheme"},"claimed":{"label":"Claimed ₹","type":"money","min":0},"validated":{"label":"Validated ₹","type":"money","min":0},"creditNote":{"label":"Credit note"},"status":{"label":"Status","enum":["Approved","Pending","Rejected"]}}
+
+export const claimsRules: RuleSpec[] = [{"origin":"CR05A01-02","id":"CLAIMS-NUM","cls":"numbering","kind":"numbering","title":"Auto number Claim","logic":"Next number = highest DCL-… + 1, gap-free","field":"claim","prefix":"DCL-","start":300},{"origin":"CR05A01-02","id":"CLAIMS-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"CR05A01-02","id":"CLAIMS-FLOW","cls":"status flow","kind":"flow","field":"status","states":["Approved","Pending","Rejected"],"title":"Status flow","logic":"Approved → Pending → Rejected"},{"origin":"CR05A01-02","id":"CLAIMS-MC","cls":"completeness / maker-checker","kind":"guard","on":"approve","check":"makerChecker","title":"Creator cannot approve","logic":"The user who created the record cannot set it to an approved / posted state"},{"origin":"CR05A01-02","id":"CLAIMS-AGE","cls":"computed / derived","kind":"compute","target":"daysInStatus","expr":{"op":"daysSince","args":["changedOn"]},"title":"Days in current status","logic":"Today − changed on"},{"origin":"CR05A01-02","id":"CLAIMS-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Customers (BP), Aftermarket schemes"},{"origin":"CR05A01-02","id":"CLAIMS-POST","cls":"ledger / settlement","kind":"effect","check":"postAccounting","on":"status","title":"Posting creates accounting document","logic":"Status Posted / Closed / Approved / Paid creates an accounting document"},{"origin":"CR05A01-02","id":"CLAIMS-AGEING","cls":"time-based jobs","kind":"flag","check":"openTooLong","field":"status","value":30,"title":"Open more than 30 days","logic":"Open / pending records older than 30 days are flagged"},{"origin":"CR05A01-02","id":"CLAIMS-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: Aftermarket Sales"},{"origin":"CR05A01-02","id":"CLAIMS-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"CR05A01-02","id":"CLAIMS-REF-distributor","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"distributor","ref":"cust","title":"Distributor must exist","logic":"Distributor must exist in Customers (BP); referenced records cannot be deleted"},{"origin":"CR05A01-02","id":"CLAIMS-REF-scheme","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"scheme","ref":"scheme","title":"Scheme must exist","logic":"Scheme must exist in Aftermarket schemes; referenced records cannot be deleted"},{"origin":"CR05A01-02","id":"CLAIMS-UNIQ","cls":"idempotency / duplicates","kind":"unique","fields":["claim"],"title":"Unique Claim","logic":"Duplicate keys are rejected"}]
+
+export const claimsRows: DistributorSchemeClaim[] = [
+  {"claim":"DCL-301","distributor":"C10012","scheme":"SCH-107","claimed":127026,"validated":172824,"creditNote":"CN65617","status":"Pending","createdBy":"K. Reddy","createdOn":"2026-11-17","changedOn":"2026-11-22"},
+  {"claim":"DCL-302","distributor":"C10013","scheme":"SCH-105","claimed":35998,"validated":106826,"creditNote":"CN34383","status":"Approved","createdBy":"M. Joshi","createdOn":"2026-11-24","changedOn":"2026-11-29"},
+  {"claim":"DCL-303","distributor":"C10006","scheme":"SCH-107","claimed":67165.5,"validated":185972,"creditNote":"CN37850","status":"Approved","createdBy":"H. Mehta","createdOn":"2026-09-24","changedOn":"2026-11-28"},
+  {"claim":"DCL-304","distributor":"C10008","scheme":"SCH-108","claimed":36104.5,"validated":44887.5,"creditNote":"CN51106","status":"Rejected","createdBy":"H. Mehta","createdOn":"2026-09-10","changedOn":"2026-11-22"},
+  {"claim":"DCL-305","distributor":"C10012","scheme":"SCH-106","claimed":189657.5,"validated":106893.5,"creditNote":"CN54748","status":"Rejected","createdBy":"P. Iyer","createdOn":"2026-10-07","changedOn":"2026-12-07"},
+  {"claim":"DCL-306","distributor":"C10011","scheme":"SCH-102","claimed":133506,"validated":95106,"creditNote":"CN77364","status":"Approved","createdBy":"S. Kulkarni","createdOn":"2026-08-18","changedOn":"2026-11-28"},
+  {"claim":"DCL-307","distributor":"C10006","scheme":"SCH-105","claimed":60580.5,"validated":81540.5,"creditNote":"CN23599","status":"Approved","createdBy":"M. Joshi","createdOn":"2026-10-16","changedOn":"2026-12-06"},
+  {"claim":"DCL-308","distributor":"C10010","scheme":"SCH-102","claimed":89573,"validated":112146,"creditNote":"CN26628","status":"Approved","createdBy":"P. Iyer","createdOn":"2026-08-22","changedOn":"2026-11-14"},
+  {"claim":"DCL-309","distributor":"C10002","scheme":"SCH-105","claimed":92308.5,"validated":24968,"creditNote":"CN94483","status":"Pending","createdBy":"P. Iyer","createdOn":"2026-11-25","changedOn":"2026-11-16"},
+  {"claim":"DCL-310","distributor":"C10010","scheme":"SCH-101","claimed":168341.5,"validated":30374,"creditNote":"CN43750","status":"Approved","createdBy":"J. Bhatia","createdOn":"2026-09-23","changedOn":"2026-11-18"},
+  {"claim":"DCL-311","distributor":"C10003","scheme":"SCH-107","claimed":16726,"validated":126192.5,"creditNote":"CN33119","status":"Approved","createdBy":"P. Iyer","createdOn":"2026-09-26","changedOn":"2026-11-15"},
+  {"claim":"DCL-312","distributor":"C10002","scheme":"SCH-102","claimed":158095,"validated":39169.5,"creditNote":"CN17491","status":"Approved","createdBy":"N. Gupta","createdOn":"2026-09-11","changedOn":"2026-11-27"}
+]

@@ -1,0 +1,56 @@
+// Entity: Stock aging (non-moving) — MM06 - Inventory Management. Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface StockAging {
+  material: string
+  storageLoc: string
+  qty: number
+  value: number
+  lastIssue: string
+  bucket: string
+  action: string
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const agingMeta: EntityMeta = {"key":"aging","file":"aging","type":"StockAging","title":"Stock aging (non-moving)","module":"MM","area":"MM06 - Inventory Management","idField":"material","master":false,"report":true,"transactional":false,"origins":[],"fields":[{"name":"material","label":"Material","kind":"ref","ref":"mat"},{"name":"storageLoc","label":"Storage loc","kind":"ref","ref":"sloc"},{"name":"qty","label":"Qty","kind":"qty"},{"name":"value","label":"Value ₹","kind":"money"},{"name":"lastIssue","label":"Last issue","kind":"date"},{"name":"bucket","label":"Bucket","kind":"pick","options":["0-30","31-90","91-180","181-365",">365"]},{"name":"action","label":"Action","kind":"pick","options":["—","Use in alternate part","Return to vendor","Scrap","Sell"]},{"name":"status","label":"Status","kind":"st","options":["Active","Flagged"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const agingSpec: EntitySpec = {"material":{"label":"Material","required":true},"storageLoc":{"label":"Storage loc"},"qty":{"label":"Qty","type":"number","min":0},"value":{"label":"Value ₹","type":"money","min":0},"lastIssue":{"label":"Last issue","type":"date"},"bucket":{"label":"Bucket","enum":["0-30","31-90","91-180","181-365",">365"]},"action":{"label":"Action","enum":["—","Use in alternate part","Return to vendor","Scrap","Sell"]},"status":{"label":"Status","enum":["Active","Flagged"]}}
+
+export const agingRules: RuleSpec[] = [{"origin":"","id":"AGING-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"","id":"AGING-FLOW","cls":"status flow","kind":"flow","field":"status","states":["Active","Flagged"],"title":"Status flow","logic":"Active → Flagged"},{"origin":"","id":"AGING-REQ","cls":"completeness / maker-checker","kind":"spec","title":"Complete before save","logic":"All mandatory fields filled before save"},{"origin":"","id":"AGING-AGE","cls":"computed / derived","kind":"compute","target":"daysInStatus","expr":{"op":"daysSince","args":["changedOn"]},"title":"Days in current status","logic":"Today − changed on"},{"origin":"","id":"AGING-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Material master, Storage locations"},{"origin":"","id":"AGING-POST","cls":"ledger / settlement","kind":"effect","check":"postAccounting","on":"status","title":"Posting creates accounting document","logic":"Status Posted / Closed / Approved / Paid creates an accounting document"},{"origin":"","id":"AGING-AGEING","cls":"time-based jobs","kind":"flag","check":"openTooLong","field":"status","value":30,"title":"Open more than 30 days","logic":"Open / pending records older than 30 days are flagged"},{"origin":"","id":"AGING-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: Superadmin only"},{"origin":"","id":"AGING-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"","id":"AGING-REF-material","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"material","ref":"mat","title":"Material must exist","logic":"Material must exist in Material master; referenced records cannot be deleted"},{"origin":"","id":"AGING-REF-storageLoc","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"storageLoc","ref":"sloc","title":"Storage loc must exist","logic":"Storage loc must exist in Storage locations; referenced records cannot be deleted"}]
+
+export const agingRows: StockAging[] = [
+  {"material":"SHF-2201","storageLoc":"WP01","qty":7172,"value":371657.5,"lastIssue":"2026-11-10","bucket":">365","action":"Return to vendor","status":"Flagged","createdBy":"P. Iyer","createdOn":"2026-09-30","changedOn":"2026-12-13"},
+  {"material":"WLD-2101","storageLoc":"SP01","qty":8015,"value":1787622,"lastIssue":"2026-06-07","bucket":"31-90","action":"Sell","status":"Flagged","createdBy":"D. Singh","createdOn":"2026-11-16","changedOn":"2026-11-21"},
+  {"material":"BO-WN10","storageLoc":"JW01","qty":4304,"value":434758.5,"lastIssue":"2026-01-19","bucket":"31-90","action":"Use in alternate part","status":"Active","createdBy":"H. Mehta","createdOn":"2026-09-01","changedOn":"2026-12-14"},
+  {"material":"HNG-5502","storageLoc":"SC01","qty":3222,"value":1511994.5,"lastIssue":"2025-12-31","bucket":"91-180","action":"Sell","status":"Active","createdBy":"N. Gupta","createdOn":"2026-11-13","changedOn":"2026-12-14"},
+  {"material":"BO-WN08","storageLoc":"BO01","qty":8950,"value":809283,"lastIssue":"2026-02-03","bucket":"91-180","action":"Return to vendor","status":"Flagged","createdBy":"K. Reddy","createdOn":"2026-11-09","changedOn":"2026-12-05"},
+  {"material":"RM-CR12","storageLoc":"FG02","qty":7770,"value":1293742,"lastIssue":"2026-10-19","bucket":">365","action":"Sell","status":"Active","createdBy":"P. Iyer","createdOn":"2026-09-08","changedOn":"2026-12-05"},
+  {"material":"RM-GI08","storageLoc":"QI01","qty":8111,"value":1491362,"lastIssue":"2026-03-21","bucket":"0-30","action":"Return to vendor","status":"Active","createdBy":"K. Reddy","createdOn":"2026-10-28","changedOn":"2026-12-09"},
+  {"material":"RM-CR16","storageLoc":"RJ01","qty":67,"value":247536,"lastIssue":"2026-03-08","bucket":"91-180","action":"—","status":"Active","createdBy":"D. Singh","createdOn":"2026-10-27","changedOn":"2026-11-21"},
+  {"material":"SHF-2201","storageLoc":"QI01","qty":185,"value":1054721.5,"lastIssue":"2026-01-19","bucket":"0-30","action":"—","status":"Flagged","createdBy":"V. Patil","createdOn":"2026-12-08","changedOn":"2026-11-23"},
+  {"material":"BRK-2101","storageLoc":"JW01","qty":6361,"value":871746,"lastIssue":"2026-08-29","bucket":"91-180","action":"Return to vendor","status":"Flagged","createdBy":"S. Kulkarni","createdOn":"2026-08-16","changedOn":"2026-12-02"},
+  {"material":"PLT-9001","storageLoc":"RJ01","qty":3425,"value":1175451.5,"lastIssue":"2026-09-29","bucket":"91-180","action":"—","status":"Flagged","createdBy":"R. Sharma","createdOn":"2026-09-09","changedOn":"2026-11-15"},
+  {"material":"PNL-6101","storageLoc":"SP01","qty":1702,"value":1337370.5,"lastIssue":"2026-02-25","bucket":"91-180","action":"Use in alternate part","status":"Active","createdBy":"N. Gupta","createdOn":"2026-09-12","changedOn":"2026-11-30"},
+  {"material":"PNL-6101","storageLoc":"JW01","qty":4872,"value":1188673,"lastIssue":"2025-12-18","bucket":"31-90","action":"Use in alternate part","status":"Flagged","createdBy":"S. Kulkarni","createdOn":"2026-09-29","changedOn":"2026-12-14"},
+  {"material":"CN-ED01","storageLoc":"SP01","qty":7104,"value":1109480,"lastIssue":"2026-01-22","bucket":">365","action":"Return to vendor","status":"Flagged","createdBy":"M. Joshi","createdOn":"2026-10-13","changedOn":"2026-11-17"},
+  {"material":"BRK-1024","storageLoc":"RM01","qty":6552,"value":629332.5,"lastIssue":"2026-03-06","bucket":"31-90","action":"Scrap","status":"Active","createdBy":"H. Mehta","createdOn":"2026-08-22","changedOn":"2026-11-28"},
+  {"material":"CRM-3301","storageLoc":"FG01","qty":5911,"value":339474.5,"lastIssue":"2026-09-13","bucket":">365","action":"—","status":"Active","createdBy":"A. Verma","createdOn":"2026-12-13","changedOn":"2026-11-26"},
+  {"material":"SEAT-4410","storageLoc":"CN01","qty":3145,"value":1383866.5,"lastIssue":"2025-12-30","bucket":"91-180","action":"Use in alternate part","status":"Active","createdBy":"J. Bhatia","createdOn":"2026-08-22","changedOn":"2026-11-23"},
+  {"material":"RM-GI08","storageLoc":"RM02","qty":7813,"value":1644510.5,"lastIssue":"2026-08-22","bucket":"181-365","action":"Scrap","status":"Active","createdBy":"R. Sharma","createdOn":"2026-12-05","changedOn":"2026-11-28"},
+  {"material":"HSG-2305","storageLoc":"SP01","qty":5773,"value":824400.5,"lastIssue":"2025-12-20","bucket":"91-180","action":"Sell","status":"Active","createdBy":"R. Sharma","createdOn":"2026-09-10","changedOn":"2026-11-26"},
+  {"material":"RM-HR25","storageLoc":"BO01","qty":4758,"value":1409459.5,"lastIssue":"2026-11-10","bucket":">365","action":"—","status":"Active","createdBy":"H. Mehta","createdOn":"2026-08-24","changedOn":"2026-11-27"},
+  {"material":"BRK-1024","storageLoc":"SP01","qty":5027,"value":501727,"lastIssue":"2026-08-10","bucket":"181-365","action":"Scrap","status":"Flagged","createdBy":"V. Patil","createdOn":"2026-09-28","changedOn":"2026-12-04"},
+  {"material":"WLD-2101","storageLoc":"RM02","qty":4107,"value":1936088.5,"lastIssue":"2026-03-30","bucket":"181-365","action":"Sell","status":"Active","createdBy":"N. Gupta","createdOn":"2026-08-31","changedOn":"2026-11-26"},
+  {"material":"CN-MIG12","storageLoc":"RJ01","qty":5148,"value":252623.5,"lastIssue":"2026-06-18","bucket":">365","action":"—","status":"Active","createdBy":"N. Gupta","createdOn":"2026-10-28","changedOn":"2026-11-24"},
+  {"material":"RBK-1023","storageLoc":"FG02","qty":4429,"value":1977314,"lastIssue":"2026-01-24","bucket":">365","action":"Scrap","status":"Active","createdBy":"J. Bhatia","createdOn":"2026-11-08","changedOn":"2026-11-14"},
+  {"material":"SP-PRX1","storageLoc":"SP01","qty":6958,"value":265136.5,"lastIssue":"2026-07-24","bucket":"0-30","action":"Scrap","status":"Active","createdBy":"M. Joshi","createdOn":"2026-10-08","changedOn":"2026-12-03"},
+  {"material":"BRK-1024","storageLoc":"JW01","qty":2701,"value":1499793.5,"lastIssue":"2026-06-06","bucket":">365","action":"Scrap","status":"Active","createdBy":"V. Patil","createdOn":"2026-10-27","changedOn":"2026-11-30"},
+  {"material":"RM-CR16","storageLoc":"SP01","qty":1687,"value":1144919,"lastIssue":"2025-12-11","bucket":"0-30","action":"Use in alternate part","status":"Active","createdBy":"P. Iyer","createdOn":"2026-09-25","changedOn":"2026-11-21"},
+  {"material":"MNT-8104","storageLoc":"WP01","qty":6368,"value":1842518.5,"lastIssue":"2025-11-15","bucket":"181-365","action":"—","status":"Active","createdBy":"N. Gupta","createdOn":"2026-11-17","changedOn":"2026-11-30"},
+  {"material":"BRK-7203","storageLoc":"WP01","qty":7144,"value":918428.5,"lastIssue":"2026-09-04","bucket":">365","action":"Return to vendor","status":"Active","createdBy":"N. Gupta","createdOn":"2026-10-24","changedOn":"2026-12-09"},
+  {"material":"RM-CR12","storageLoc":"RJ01","qty":4035,"value":1016932.5,"lastIssue":"2026-01-17","bucket":">365","action":"—","status":"Flagged","createdBy":"V. Patil","createdOn":"2026-12-03","changedOn":"2026-11-16"}
+]

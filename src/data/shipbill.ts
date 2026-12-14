@@ -1,0 +1,36 @@
+// Entity: Export documents — SD05 - Billing. Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface ExportDocument {
+  exportInv: string
+  customer: string
+  shippingBill: string
+  port: string
+  incoterm: string
+  containers: number
+  packingList: string
+  certificateOfOrigin: string
+  lut: string
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const shipbillMeta: EntityMeta = {"key":"shipbill","file":"shipbill","type":"ExportDocument","title":"Export documents","module":"SD","area":"SD05 - Billing","idField":"exportInv","master":false,"report":false,"transactional":true,"origins":["SD05A01-04"],"fields":[{"name":"exportInv","label":"Export inv","kind":"id","prefix":"EXP-"},{"name":"customer","label":"Customer","kind":"ref","ref":"cust"},{"name":"shippingBill","label":"Shipping bill","kind":"doc"},{"name":"port","label":"Port","kind":"pick","options":["Nhava Sheva","Mundra"]},{"name":"incoterm","label":"Incoterm","kind":"pick","options":["FOB","CIF","DAP"]},{"name":"containers","label":"Containers","kind":"qty"},{"name":"packingList","label":"Packing list","kind":"pick","options":["Done"]},{"name":"certificateOfOrigin","label":"Certificate of origin","kind":"pick","options":["Issued","Pending"]},{"name":"lut","label":"LUT","kind":"pick","options":["AD0612260001234"]},{"name":"status","label":"Status","kind":"st","options":["Shipped","Draft"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const shipbillSpec: EntitySpec = {"exportInv":{"label":"Export inv","required":true},"customer":{"label":"Customer"},"shippingBill":{"label":"Shipping bill"},"port":{"label":"Port","enum":["Nhava Sheva","Mundra"]},"incoterm":{"label":"Incoterm","enum":["FOB","CIF","DAP"]},"containers":{"label":"Containers","type":"number","min":0},"packingList":{"label":"Packing list","enum":["Done"]},"certificateOfOrigin":{"label":"Certificate of origin","enum":["Issued","Pending"]},"lut":{"label":"LUT","enum":["AD0612260001234"]},"status":{"label":"Status","enum":["Shipped","Draft"]}}
+
+export const shipbillRules: RuleSpec[] = [{"origin":"SD05A01-04","id":"R-SD-17","cls":"field validation","kind":"policy","title":"Export under LUT","logic":"Export invoice at 0% IGST only with valid LUT number for the FY; otherwise IGST paid for refund."},{"origin":"SD05A01-04","id":"SHIPBILL-NUM","cls":"numbering","kind":"numbering","title":"Auto number Export inv","logic":"Next number = highest EXP-… + 1, gap-free","field":"exportInv","prefix":"EXP-","start":600},{"origin":"SD05A01-04","id":"SHIPBILL-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"SD05A01-04","id":"SHIPBILL-FLOW","cls":"status flow","kind":"flow","field":"status","states":["Shipped","Draft"],"title":"Status flow","logic":"Shipped → Draft"},{"origin":"SD05A01-04","id":"SHIPBILL-REQ","cls":"completeness / maker-checker","kind":"spec","title":"Complete before save","logic":"All mandatory fields filled before save"},{"origin":"SD05A01-04","id":"SHIPBILL-AGE","cls":"computed / derived","kind":"compute","target":"daysInStatus","expr":{"op":"daysSince","args":["changedOn"]},"title":"Days in current status","logic":"Today − changed on"},{"origin":"SD05A01-04","id":"SHIPBILL-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Customers (BP)"},{"origin":"SD05A01-04","id":"SHIPBILL-AGEING","cls":"time-based jobs","kind":"flag","check":"openTooLong","field":"status","value":30,"title":"Open more than 30 days","logic":"Open / pending records older than 30 days are flagged"},{"origin":"SD05A01-04","id":"SHIPBILL-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: Export Team"},{"origin":"SD05A01-04","id":"SHIPBILL-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"SD05A01-04","id":"SHIPBILL-REF-customer","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"customer","ref":"cust","title":"Customer must exist","logic":"Customer must exist in Customers (BP); referenced records cannot be deleted"},{"origin":"SD05A01-04","id":"SHIPBILL-UNIQ","cls":"idempotency / duplicates","kind":"unique","fields":["exportInv"],"title":"Unique Export inv","logic":"Duplicate keys are rejected"}]
+
+export const shipbillRows: ExportDocument[] = [
+  {"exportInv":"EXP-601","customer":"C10008","shippingBill":"SB24382","port":"Nhava Sheva","incoterm":"DAP","containers":2,"packingList":"Done","certificateOfOrigin":"Pending","lut":"AD0612260001234","status":"Shipped","createdBy":"H. Mehta","createdOn":"2026-10-06","changedOn":"2026-12-06"},
+  {"exportInv":"EXP-602","customer":"C10002","shippingBill":"SB53149","port":"Mundra","incoterm":"DAP","containers":3,"packingList":"Done","certificateOfOrigin":"Issued","lut":"AD0612260001234","status":"Shipped","createdBy":"P. Iyer","createdOn":"2026-11-09","changedOn":"2026-11-28"},
+  {"exportInv":"EXP-603","customer":"C10007","shippingBill":"SB98476","port":"Nhava Sheva","incoterm":"FOB","containers":3,"packingList":"Done","certificateOfOrigin":"Issued","lut":"AD0612260001234","status":"Shipped","createdBy":"T. Nair","createdOn":"2026-11-11","changedOn":"2026-12-12"},
+  {"exportInv":"EXP-604","customer":"C10013","shippingBill":"SB67107","port":"Mundra","incoterm":"CIF","containers":2,"packingList":"Done","certificateOfOrigin":"Issued","lut":"AD0612260001234","status":"Draft","createdBy":"R. Sharma","createdOn":"2026-10-03","changedOn":"2026-12-04"},
+  {"exportInv":"EXP-605","customer":"C10006","shippingBill":"SB24163","port":"Nhava Sheva","incoterm":"FOB","containers":1,"packingList":"Done","certificateOfOrigin":"Pending","lut":"AD0612260001234","status":"Draft","createdBy":"P. Iyer","createdOn":"2026-08-30","changedOn":"2026-11-20"},
+  {"exportInv":"EXP-606","customer":"C10008","shippingBill":"SB34584","port":"Nhava Sheva","incoterm":"FOB","containers":3,"packingList":"Done","certificateOfOrigin":"Issued","lut":"AD0612260001234","status":"Shipped","createdBy":"H. Mehta","createdOn":"2026-10-05","changedOn":"2026-11-21"},
+  {"exportInv":"EXP-607","customer":"C10005","shippingBill":"SB34182","port":"Mundra","incoterm":"FOB","containers":2,"packingList":"Done","certificateOfOrigin":"Pending","lut":"AD0612260001234","status":"Shipped","createdBy":"P. Iyer","createdOn":"2026-11-07","changedOn":"2026-11-20"},
+  {"exportInv":"EXP-608","customer":"C10010","shippingBill":"SB14420","port":"Nhava Sheva","incoterm":"CIF","containers":2,"packingList":"Done","certificateOfOrigin":"Pending","lut":"AD0612260001234","status":"Draft","createdBy":"H. Mehta","createdOn":"2026-12-09","changedOn":"2026-12-09"}
+]

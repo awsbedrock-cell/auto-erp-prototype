@@ -1,0 +1,49 @@
+// Entity: Debit notes to vendors — FI02 - Accounts Payable. Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface DebitNotesToVendor {
+  debitNote: string
+  vendor: string
+  reason: string
+  refDoc: string
+  amount: number
+  gst: number
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const dnMeta: EntityMeta = {"key":"dn","file":"dn","type":"DebitNotesToVendor","title":"Debit notes to vendors","module":"FI","area":"FI02 - Accounts Payable","idField":"debitNote","master":false,"report":false,"transactional":true,"origins":["FI02B01-01","FI02B02-01"],"fields":[{"name":"debitNote","label":"Debit note","kind":"id","prefix":"DN"},{"name":"vendor","label":"Vendor","kind":"ref","ref":"vend"},{"name":"reason","label":"Reason","kind":"pick","options":["Incoming rejection","Short supply","OEM penalty pass-through","Rate difference","Warranty recovery"]},{"name":"refDoc","label":"Ref doc","kind":"doc"},{"name":"amount","label":"Amount ₹","kind":"money"},{"name":"gst","label":"GST ₹","kind":"money"},{"name":"status","label":"Status","kind":"st","options":["Posted","Draft"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const dnSpec: EntitySpec = {"debitNote":{"label":"Debit note","required":true},"vendor":{"label":"Vendor","required":true},"reason":{"label":"Reason","enum":["Incoming rejection","Short supply","OEM penalty pass-through","Rate difference","Warranty recovery"]},"refDoc":{"label":"Ref doc"},"amount":{"label":"Amount ₹","type":"money","min":0},"gst":{"label":"GST ₹","type":"money","min":0},"status":{"label":"Status","enum":["Posted","Draft"]}}
+
+export const dnRules: RuleSpec[] = [{"origin":"FI02B01-01","id":"R-FI-16","cls":"ledger / settlement","kind":"policy","title":"Debit note on rejection","logic":"Incoming rejection at usage decision auto-creates vendor debit note (qty × PO price + GST)."},{"origin":"FI02B01-01","id":"DN-NUM","cls":"numbering","kind":"numbering","title":"Auto number Debit note","logic":"Next number = highest DN… + 1, gap-free","field":"debitNote","prefix":"DN","start":7000},{"origin":"FI02B01-01","id":"DN-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"FI02B01-01","id":"DN-FLOW","cls":"status flow","kind":"flow","field":"status","states":["Posted","Draft"],"title":"Status flow","logic":"Posted → Draft"},{"origin":"FI02B01-01","id":"DN-MC","cls":"completeness / maker-checker","kind":"guard","on":"approve","check":"makerChecker","title":"Creator cannot approve","logic":"The user who created the record cannot set it to an approved / posted state"},{"origin":"FI02B01-01","id":"DN-AGE","cls":"computed / derived","kind":"compute","target":"daysInStatus","expr":{"op":"daysSince","args":["changedOn"]},"title":"Days in current status","logic":"Today − changed on"},{"origin":"FI02B01-01","id":"DN-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Vendors (BP)"},{"origin":"FI02B01-01","id":"DN-POST","cls":"ledger / settlement","kind":"effect","check":"postAccounting","on":"status","title":"Posting creates accounting document","logic":"Status Posted / Closed / Approved / Paid creates an accounting document"},{"origin":"FI02B01-01","id":"DN-AGEING","cls":"time-based jobs","kind":"flag","check":"openTooLong","field":"status","value":30,"title":"Open more than 30 days","logic":"Open / pending records older than 30 days are flagged"},{"origin":"FI02B01-01","id":"DN-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: AP, Quality, AP Team"},{"origin":"FI02B01-01","id":"DN-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"FI02B01-01","id":"DN-REF-vendor","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"vendor","ref":"vend","title":"Vendor must exist","logic":"Vendor must exist in Vendors (BP); referenced records cannot be deleted"},{"origin":"FI02B01-01","id":"DN-UNIQ","cls":"idempotency / duplicates","kind":"unique","fields":["debitNote"],"title":"Unique Debit note","logic":"Duplicate keys are rejected"}]
+
+export const dnRows: DebitNotesToVendor[] = [
+  {"debitNote":"DN7001","vendor":"V20014","reason":"Short supply","refDoc":"GRN46918","amount":237092.5,"gst":40450.5,"status":"Posted","createdBy":"P. Iyer","createdOn":"2026-09-18","changedOn":"2026-11-16"},
+  {"debitNote":"DN7002","vendor":"V20011","reason":"Warranty recovery","refDoc":"GRN17455","amount":324799,"gst":41426.5,"status":"Draft","createdBy":"A. Verma","createdOn":"2026-12-06","changedOn":"2026-12-08"},
+  {"debitNote":"DN7003","vendor":"V20001","reason":"Incoming rejection","refDoc":"GRN72287","amount":294736.5,"gst":9979,"status":"Posted","createdBy":"K. Reddy","createdOn":"2026-10-13","changedOn":"2026-12-01"},
+  {"debitNote":"DN7004","vendor":"V20011","reason":"Rate difference","refDoc":"GRN72800","amount":263367,"gst":2983.5,"status":"Posted","createdBy":"J. Bhatia","createdOn":"2026-10-15","changedOn":"2026-12-02"},
+  {"debitNote":"DN7005","vendor":"V20003","reason":"Rate difference","refDoc":"GRN93873","amount":180368,"gst":65708,"status":"Posted","createdBy":"M. Joshi","createdOn":"2026-09-15","changedOn":"2026-12-08"},
+  {"debitNote":"DN7006","vendor":"V20012","reason":"Rate difference","refDoc":"GRN64006","amount":255870.5,"gst":18843,"status":"Draft","createdBy":"A. Verma","createdOn":"2026-09-19","changedOn":"2026-11-25"},
+  {"debitNote":"DN7007","vendor":"V20001","reason":"Short supply","refDoc":"GRN89876","amount":167284.5,"gst":11980,"status":"Draft","createdBy":"D. Singh","createdOn":"2026-08-17","changedOn":"2026-11-25"},
+  {"debitNote":"DN7008","vendor":"V20011","reason":"OEM penalty pass-through","refDoc":"GRN91795","amount":232646,"gst":33763.5,"status":"Posted","createdBy":"J. Bhatia","createdOn":"2026-11-26","changedOn":"2026-11-25"},
+  {"debitNote":"DN7009","vendor":"V20008","reason":"Warranty recovery","refDoc":"GRN34523","amount":93724,"gst":68031.5,"status":"Draft","createdBy":"R. Sharma","createdOn":"2026-10-04","changedOn":"2026-12-11"},
+  {"debitNote":"DN7010","vendor":"V20009","reason":"Warranty recovery","refDoc":"GRN58754","amount":383904.5,"gst":40812.5,"status":"Draft","createdBy":"V. Patil","createdOn":"2026-11-04","changedOn":"2026-11-22"},
+  {"debitNote":"DN7011","vendor":"V20003","reason":"Incoming rejection","refDoc":"GRN99611","amount":286014,"gst":71118.5,"status":"Posted","createdBy":"A. Verma","createdOn":"2026-11-15","changedOn":"2026-11-23"},
+  {"debitNote":"DN7012","vendor":"V20008","reason":"Short supply","refDoc":"GRN80549","amount":239534,"gst":30745,"status":"Posted","createdBy":"T. Nair","createdOn":"2026-11-24","changedOn":"2026-12-07"},
+  {"debitNote":"DN7013","vendor":"V20002","reason":"Incoming rejection","refDoc":"GRN96428","amount":11316,"gst":49896.5,"status":"Draft","createdBy":"S. Kulkarni","createdOn":"2026-10-11","changedOn":"2026-12-10"},
+  {"debitNote":"DN7014","vendor":"V20004","reason":"OEM penalty pass-through","refDoc":"GRN59197","amount":293267.5,"gst":70229.5,"status":"Posted","createdBy":"J. Bhatia","createdOn":"2026-08-17","changedOn":"2026-11-14"},
+  {"debitNote":"DN7015","vendor":"V20006","reason":"Short supply","refDoc":"GRN13596","amount":10937,"gst":37021.5,"status":"Draft","createdBy":"S. Kulkarni","createdOn":"2026-12-11","changedOn":"2026-12-04"},
+  {"debitNote":"DN7016","vendor":"V20010","reason":"Incoming rejection","refDoc":"GRN77596","amount":206263.5,"gst":54760,"status":"Posted","createdBy":"D. Singh","createdOn":"2026-10-07","changedOn":"2026-11-27"},
+  {"debitNote":"DN7017","vendor":"V20002","reason":"Incoming rejection","refDoc":"GRN47500","amount":351322.5,"gst":32753,"status":"Posted","createdBy":"D. Singh","createdOn":"2026-09-09","changedOn":"2026-12-07"},
+  {"debitNote":"DN7018","vendor":"V20002","reason":"Rate difference","refDoc":"GRN27306","amount":79021,"gst":1724.5,"status":"Posted","createdBy":"P. Iyer","createdOn":"2026-10-15","changedOn":"2026-11-17"},
+  {"debitNote":"DN7019","vendor":"V20002","reason":"Warranty recovery","refDoc":"GRN66367","amount":386155,"gst":23366,"status":"Draft","createdBy":"H. Mehta","createdOn":"2026-11-06","changedOn":"2026-11-30"},
+  {"debitNote":"DN7020","vendor":"V20011","reason":"Short supply","refDoc":"GRN58695","amount":104331.5,"gst":4740.5,"status":"Draft","createdBy":"P. Iyer","createdOn":"2026-11-04","changedOn":"2026-11-23"},
+  {"debitNote":"DN7021","vendor":"V20001","reason":"Short supply","refDoc":"GRN71348","amount":182482,"gst":62286.5,"status":"Posted","createdBy":"R. Sharma","createdOn":"2026-10-29","changedOn":"2026-12-03"},
+  {"debitNote":"DN7022","vendor":"V20012","reason":"OEM penalty pass-through","refDoc":"GRN78241","amount":50377,"gst":20253.5,"status":"Draft","createdBy":"A. Verma","createdOn":"2026-10-16","changedOn":"2026-12-14"},
+  {"debitNote":"DN7023","vendor":"V20011","reason":"Short supply","refDoc":"GRN35021","amount":110702,"gst":15290,"status":"Posted","createdBy":"J. Bhatia","createdOn":"2026-09-22","changedOn":"2026-11-30"},
+  {"debitNote":"DN7024","vendor":"V20005","reason":"Warranty recovery","refDoc":"GRN15001","amount":376834,"gst":25725.5,"status":"Posted","createdBy":"N. Gupta","createdOn":"2026-09-13","changedOn":"2026-11-22"}
+]

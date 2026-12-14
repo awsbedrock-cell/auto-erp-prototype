@@ -1,0 +1,40 @@
+// Entity: Stock transfers (plant / store) — MM06 - Inventory Management. Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface StockTransfer {
+  sto: string
+  fromPlant: string
+  toPlant: string
+  material: string
+  qty: number
+  deliveryChallan: string
+  eWayBill: string
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const transferMeta: EntityMeta = {"key":"transfer","file":"transfer","type":"StockTransfer","title":"Stock transfers (plant / store)","module":"MM","area":"MM06 - Inventory Management","idField":"sto","master":false,"report":false,"transactional":true,"origins":["MM06B01-03"],"fields":[{"name":"sto","label":"STO","kind":"id","prefix":"STO"},{"name":"fromPlant","label":"From plant","kind":"plant"},{"name":"toPlant","label":"To plant","kind":"plant"},{"name":"material","label":"Material","kind":"ref","ref":"mat"},{"name":"qty","label":"Qty","kind":"qty"},{"name":"deliveryChallan","label":"Delivery challan","kind":"doc"},{"name":"eWayBill","label":"E-way bill","kind":"doc"},{"name":"status","label":"Status","kind":"st","options":["In transit","Received"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const transferSpec: EntitySpec = {"sto":{"label":"STO","required":true},"fromPlant":{"label":"From plant"},"toPlant":{"label":"To plant"},"material":{"label":"Material","required":true},"qty":{"label":"Qty","type":"number","min":0},"deliveryChallan":{"label":"Delivery challan"},"eWayBill":{"label":"E-way bill"},"status":{"label":"Status","enum":["In transit","Received"]}}
+
+export const transferRules: RuleSpec[] = [{"origin":"MM06B01-03","id":"R-MM-21","cls":"ledger / settlement","kind":"policy","title":"Transfer between plants needs e-way bill","logic":"Inter-state stock transfer is a taxable supply (GSTIN to GSTIN) with tax invoice and e-way bill."},{"origin":"MM06B01-03","id":"TRANSFER-NUM","cls":"numbering","kind":"numbering","title":"Auto number STO","logic":"Next number = highest STO… + 1, gap-free","field":"sto","prefix":"STO","start":4500900000},{"origin":"MM06B01-03","id":"TRANSFER-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"MM06B01-03","id":"TRANSFER-FLOW","cls":"status flow","kind":"flow","field":"status","states":["In transit","Received"],"title":"Status flow","logic":"In transit → Received"},{"origin":"MM06B01-03","id":"TRANSFER-REQ","cls":"completeness / maker-checker","kind":"spec","title":"Complete before save","logic":"All mandatory fields filled before save"},{"origin":"MM06B01-03","id":"TRANSFER-AGE","cls":"computed / derived","kind":"compute","target":"daysInStatus","expr":{"op":"daysSince","args":["changedOn"]},"title":"Days in current status","logic":"Today − changed on"},{"origin":"MM06B01-03","id":"TRANSFER-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Material master"},{"origin":"MM06B01-03","id":"TRANSFER-POST","cls":"ledger / settlement","kind":"effect","check":"postAccounting","on":"status","title":"Posting creates accounting document","logic":"Status Posted / Closed / Approved / Paid creates an accounting document"},{"origin":"MM06B01-03","id":"TRANSFER-AGEING","cls":"time-based jobs","kind":"flag","check":"openTooLong","field":"status","value":30,"title":"Open more than 30 days","logic":"Open / pending records older than 30 days are flagged"},{"origin":"MM06B01-03","id":"TRANSFER-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: Stores"},{"origin":"MM06B01-03","id":"TRANSFER-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"MM06B01-03","id":"TRANSFER-REF-material","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"material","ref":"mat","title":"Material must exist","logic":"Material must exist in Material master; referenced records cannot be deleted"},{"origin":"MM06B01-03","id":"TRANSFER-UNIQ","cls":"idempotency / duplicates","kind":"unique","fields":["sto"],"title":"Unique STO","logic":"Duplicate keys are rejected"}]
+
+export const transferRows: StockTransfer[] = [
+  {"sto":"STO4500900001","fromPlant":"P100","toPlant":"P100","material":"BRK-1024","qty":3082,"deliveryChallan":"DC84742","eWayBill":"EWB61874","status":"In transit","createdBy":"H. Mehta","createdOn":"2026-10-05","changedOn":"2026-11-19"},
+  {"sto":"STO4500900002","fromPlant":"P100","toPlant":"P200","material":"PK-BIN64","qty":1297,"deliveryChallan":"DC46551","eWayBill":"EWB79931","status":"In transit","createdBy":"P. Iyer","createdOn":"2026-11-30","changedOn":"2026-11-16"},
+  {"sto":"STO4500900003","fromPlant":"P100","toPlant":"P200","material":"CN-MIG12","qty":2082,"deliveryChallan":"DC91186","eWayBill":"EWB79288","status":"In transit","createdBy":"K. Reddy","createdOn":"2026-11-24","changedOn":"2026-11-17"},
+  {"sto":"STO4500900004","fromPlant":"P200","toPlant":"P200","material":"PK-VCI","qty":3880,"deliveryChallan":"DC23889","eWayBill":"EWB28424","status":"In transit","createdBy":"S. Kulkarni","createdOn":"2026-11-21","changedOn":"2026-12-13"},
+  {"sto":"STO4500900005","fromPlant":"P100","toPlant":"P100","material":"HSG-2305","qty":4844,"deliveryChallan":"DC94647","eWayBill":"EWB63109","status":"In transit","createdBy":"P. Iyer","createdOn":"2026-10-11","changedOn":"2026-12-02"},
+  {"sto":"STO4500900006","fromPlant":"P200","toPlant":"P200","material":"RM-CR16","qty":1461,"deliveryChallan":"DC50284","eWayBill":"EWB39677","status":"In transit","createdBy":"K. Reddy","createdOn":"2026-08-31","changedOn":"2026-11-29"},
+  {"sto":"STO4500900007","fromPlant":"P200","toPlant":"P100","material":"BRK-7203","qty":4764,"deliveryChallan":"DC53641","eWayBill":"EWB88055","status":"In transit","createdBy":"A. Verma","createdOn":"2026-10-28","changedOn":"2026-11-18"},
+  {"sto":"STO4500900008","fromPlant":"P100","toPlant":"P100","material":"RM-ALC1","qty":995,"deliveryChallan":"DC26271","eWayBill":"EWB98652","status":"In transit","createdBy":"S. Kulkarni","createdOn":"2026-09-19","changedOn":"2026-11-16"},
+  {"sto":"STO4500900009","fromPlant":"P200","toPlant":"P100","material":"RM-EN8R","qty":486,"deliveryChallan":"DC93909","eWayBill":"EWB53460","status":"Received","createdBy":"N. Gupta","createdOn":"2026-09-19","changedOn":"2026-11-20"},
+  {"sto":"STO4500900010","fromPlant":"P200","toPlant":"P200","material":"BO-HB825","qty":3849,"deliveryChallan":"DC36028","eWayBill":"EWB17308","status":"Received","createdBy":"J. Bhatia","createdOn":"2026-09-29","changedOn":"2026-12-08"},
+  {"sto":"STO4500900011","fromPlant":"P200","toPlant":"P200","material":"HSG-2305","qty":461,"deliveryChallan":"DC45591","eWayBill":"EWB23303","status":"In transit","createdBy":"T. Nair","createdOn":"2026-09-23","changedOn":"2026-12-07"},
+  {"sto":"STO4500900012","fromPlant":"P200","toPlant":"P100","material":"SHF-2201","qty":790,"deliveryChallan":"DC24409","eWayBill":"EWB70892","status":"Received","createdBy":"S. Kulkarni","createdOn":"2026-10-10","changedOn":"2026-11-14"},
+  {"sto":"STO4500900013","fromPlant":"P200","toPlant":"P100","material":"BLK-1023","qty":1713,"deliveryChallan":"DC15390","eWayBill":"EWB88941","status":"Received","createdBy":"S. Kulkarni","createdOn":"2026-12-03","changedOn":"2026-11-16"},
+  {"sto":"STO4500900014","fromPlant":"P200","toPlant":"P100","material":"BLK-1023","qty":1702,"deliveryChallan":"DC17896","eWayBill":"EWB80094","status":"In transit","createdBy":"K. Reddy","createdOn":"2026-11-30","changedOn":"2026-12-09"}
+]

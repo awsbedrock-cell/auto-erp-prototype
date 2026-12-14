@@ -1,0 +1,38 @@
+// Entity: Customer part numbers (CMIR) — SD01 - Sales Master Data. Generated from the BPML prototype; edit rows freely, keep field names.
+import type { EntitySpec } from '../lib/validation'
+import type { EntityMeta, RuleSpec } from './types'
+
+export interface CustomerPartNumber {
+  customer: string
+  customerPartNo: string
+  material: string
+  customerDescription: string
+  model: string
+  drawingRev: string
+  minDeliveryQty: number
+  status: string
+  createdBy: string
+  createdOn: string
+  changedOn: string
+}
+
+export const cmirMeta: EntityMeta = {"key":"cmir","file":"cmir","type":"CustomerPartNumber","title":"Customer part numbers (CMIR)","module":"SD","area":"SD01 - Sales Master Data","idField":"customer","master":true,"report":false,"transactional":false,"origins":["SD01A01-02"],"fields":[{"name":"customer","label":"Customer","kind":"ref","ref":"cust"},{"name":"customerPartNo","label":"Customer part no","kind":"text"},{"name":"material","label":"Material","kind":"ref","ref":"mat"},{"name":"customerDescription","label":"Customer description","kind":"text"},{"name":"model","label":"Model","kind":"pick","options":["Swift","Dzire","Brezza","Nexon","Punch","XUV700","Scorpio-N","Creta","Venue","City","Amaze","—"]},{"name":"drawingRev","label":"Drawing rev","kind":"pick","options":["A","B","C","D"]},{"name":"minDeliveryQty","label":"Min. delivery qty","kind":"qty"},{"name":"status","label":"Status","kind":"st","options":["Active"]},{"name":"createdBy","label":"Created by","kind":"person","audit":true},{"name":"createdOn","label":"Created on","kind":"date","audit":true},{"name":"changedOn","label":"Changed on","kind":"date","audit":true}]}
+
+export const cmirSpec: EntitySpec = {"customer":{"label":"Customer","required":true},"customerPartNo":{"label":"Customer part no","required":true},"material":{"label":"Material","required":true},"customerDescription":{"label":"Customer description"},"model":{"label":"Model","enum":["Swift","Dzire","Brezza","Nexon","Punch","XUV700","Scorpio-N","Creta","Venue","City","Amaze","—"]},"drawingRev":{"label":"Drawing rev","enum":["A","B","C","D"]},"minDeliveryQty":{"label":"Min. delivery qty","type":"number","min":0},"status":{"label":"Status","enum":["Active"]}}
+
+export const cmirRules: RuleSpec[] = [{"origin":"SD01A01-02","id":"R-SD-01","cls":"field validation","kind":"policy","title":"CMIR must exist","logic":"Delivery / invoice for OEM requires customer part number mapping for that material."},{"origin":"SD01A01-02","id":"CMIR-KEY","cls":"numbering","kind":"unique","title":"Customer is the key","logic":"Entered by user, must be unique","fields":["customer"]},{"origin":"SD01A01-02","id":"CMIR-SPEC","cls":"field validation","kind":"spec","title":"Field formats and mandatory fields","logic":"Every field checked against the entity spec (lib/validation.ts) on save"},{"origin":"SD01A01-02","id":"CMIR-FLOW","cls":"status flow","kind":"flow","field":"status","states":["Active"],"title":"Status flow","logic":"Active"},{"origin":"SD01A01-02","id":"CMIR-REQ","cls":"completeness / maker-checker","kind":"spec","title":"Complete before save","logic":"All mandatory fields filled before save"},{"origin":"SD01A01-02","id":"CMIR-XREF","cls":"cross-entity effects","kind":"effect","check":"logOnRefs","title":"Activity logged on linked records","logic":"Save or status change is written to the change log of Customers (BP), Material master"},{"origin":"SD01A01-02","id":"CMIR-RBAC","cls":"access","kind":"access","title":"Role-based access","logic":"Rights from BPML “Who does it”: Sales Admin"},{"origin":"SD01A01-02","id":"CMIR-AUDIT","cls":"audit / versioning","kind":"effect","check":"auditTrail","title":"Change log","logic":"Created by / on and changed on kept; every change logged"},{"origin":"SD01A01-02","id":"CMIR-REF-customer","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"customer","ref":"cust","title":"Customer must exist","logic":"Customer must exist in Customers (BP); referenced records cannot be deleted"},{"origin":"SD01A01-02","id":"CMIR-REF-material","cls":"referential integrity","kind":"guard","on":"save","check":"refExists","field":"material","ref":"mat","title":"Material must exist","logic":"Material must exist in Material master; referenced records cannot be deleted"},{"origin":"SD01A01-02","id":"CMIR-UNIQ","cls":"idempotency / duplicates","kind":"unique","fields":["customer"],"title":"Unique Customer","logic":"Duplicate keys are rejected"}]
+
+export const cmirRows: CustomerPartNumber[] = [
+  {"customer":"C10001","customerPartNo":"84510M74L00","material":"BRK-1023","customerDescription":"BRKT,FR BUMPER LH","model":"Swift","drawingRev":"C","minDeliveryQty":160,"status":"Active","createdBy":"T. Nair","createdOn":"2026-11-20","changedOn":"2026-12-06"},
+  {"customer":"C10001","customerPartNo":"84520M74L00","material":"BRK-1024","customerDescription":"BRKT,FR BUMPER RH","model":"Swift","drawingRev":"C","minDeliveryQty":685,"status":"Active","createdBy":"P. Iyer","createdOn":"2026-10-27","changedOn":"2026-12-01"},
+  {"customer":"C10001","customerPartNo":"11610M52R10","material":"BRK-2101","customerDescription":"BRKT ASSY ENG MTG","model":"Brezza","drawingRev":"B","minDeliveryQty":652,"status":"Active","createdBy":"R. Sharma","createdOn":"2026-12-03","changedOn":"2026-12-10"},
+  {"customer":"C10003","customerPartNo":"5421 3302 0101","material":"CRM-3301","customerDescription":"CROSS MEMBER RR FLR","model":"Nexon","drawingRev":"D","minDeliveryQty":453,"status":"Active","createdBy":"T. Nair","createdOn":"2026-11-29","changedOn":"2026-12-12"},
+  {"customer":"C10003","customerPartNo":"5421 4410 0112","material":"SEAT-4410","customerDescription":"SEAT TRACK BKT","model":"Punch","drawingRev":"A","minDeliveryQty":224,"status":"Active","createdBy":"K. Reddy","createdOn":"2026-09-16","changedOn":"2026-12-13"},
+  {"customer":"C10005","customerPartNo":"0402AB0110N","material":"HNG-5502","customerDescription":"HINGE DOOR UPR","model":"XUV700","drawingRev":"B","minDeliveryQty":421,"status":"Active","createdBy":"K. Reddy","createdOn":"2026-09-08","changedOn":"2026-11-19"},
+  {"customer":"C10005","customerPartNo":"0402AC6101N","material":"PNL-6101","customerDescription":"REINF DASH PANEL","model":"Scorpio-N","drawingRev":"A","minDeliveryQty":991,"status":"Active","createdBy":"V. Patil","createdOn":"2026-10-19","changedOn":"2026-12-05"},
+  {"customer":"C10007","customerPartNo":"28652-BW000","material":"BRK-7203","customerDescription":"HANGER EXH","model":"Creta","drawingRev":"C","minDeliveryQty":790,"status":"Active","createdBy":"J. Bhatia","createdOn":"2026-10-14","changedOn":"2026-11-23"},
+  {"customer":"C10007","customerPartNo":"64101-BW100","material":"MNT-8104","customerDescription":"MEMBER RAD SUPPORT","model":"Creta","drawingRev":"B","minDeliveryQty":639,"status":"Active","createdBy":"T. Nair","createdOn":"2026-10-25","changedOn":"2026-11-27"},
+  {"customer":"C10008","customerPartNo":"74601-T9A-000","material":"PLT-9001","customerDescription":"PLATE HEAT SHIELD","model":"City","drawingRev":"A","minDeliveryQty":221,"status":"Active","createdBy":"T. Nair","createdOn":"2026-10-31","changedOn":"2026-11-24"},
+  {"customer":"C10009","customerPartNo":"AS-SH-2201","material":"SHF-2201","customerDescription":"SHAFT GEAR SHIFT","model":"Brezza","drawingRev":"A","minDeliveryQty":206,"status":"Active","createdBy":"M. Joshi","createdOn":"2026-08-29","changedOn":"2026-11-24"},
+  {"customer":"C10012","customerPartNo":"ED-4471-H","material":"HSG-2305","customerDescription":"HOUSING CLUTCH","model":"—","drawingRev":"C","minDeliveryQty":126,"status":"Active","createdBy":"T. Nair","createdOn":"2026-09-27","changedOn":"2026-11-15"}
+]
